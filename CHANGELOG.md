@@ -72,6 +72,20 @@
 * **Qué conservé:** La organización del archivo en 5 páginas (`PORTADA`, `GUIA DE ESTILOS`, `COMPONENTES`, `WIREFRAMES`, `MOCKUPS`), la agrupación de los wireframes originales en `WIREFRAMES ORBITA 1` y la actualización de la plantilla de `CHANGELOG.md`.
 * **Qué cambié o descarté:** En `PORTADA` eliminé los bloques inferiores de estado de la plantilla para simplificarla; la elección definitiva de colores, tipografía y correcciones de jerarquía se aplazan a los Pasos 2, 3 y 4. 
 
+### 2026-11-08 · Redacción de textos explicativos de la Guía de Estilos en Figma
+
+- **Fecha:** 2026-11-08
+- **Modelo / Herramienta:** Gemini 3.8 Flash
+- **Motivo del uso:** Redactar de forma estructurada las descripciones de uso, jerarquía y criterios de contraste de las secciones de color, tipografía y componentes dentro de la página `GUIA DE ESTILOS` de Figma.
+- **Prompt:**
+  ```text
+  Redacta las explicaciones de uso y contraste para la guía de estilos de CaminandoLogros a partir de mi paleta de azules y neutros (#16425B, #2F6690, #3A7CA5, #81C3D7, #D9DCD6) en modo claro y modo oscuro.
+  ```
+- **Adjuntos:** Capturas de la paleta de color, escalas tipográficas y variantes de componentes en Figma.
+- **Qué devolvió:** Textos descriptivos sobre la función de cada tono (primario, acento, superficies y texto), la jerarquía de etiquetas HTML y el uso de los componentes base.
+- **Qué conservé:** La redacción estructurada de las explicaciones para acompañar visualmente cada bloque de la guía en Figma.
+- **Qué cambié o descarté:** Se ajustaron los nombres exactos de los tokens y los valores de contraste reales verificados previamente para el modo claro y el modo oscuro.
+  
 ### 2026-11-08 · Finalización de mockups, modo oscuro, prototipo y documentación de entrega
 
 - Fecha: 2026-11-08
