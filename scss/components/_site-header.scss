@@ -1,0 +1,40 @@
+@use "../tools" as *;
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--color-surface-raised);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--elevation-1);
+
+  &__inner {
+    max-width: 80rem;
+    margin-inline: auto;
+    min-height: 4.375rem;
+    padding: var(--space-12) var(--space-16);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-16);
+
+    @include from("md") {
+      padding-inline: var(--space-32);
+    }
+  }
+
+  &__logo {
+    color: var(--color-on-surface);
+    font: var(--font-heading-3);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--color-primary);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}

@@ -1,0 +1,39 @@
+@use "../tools" as *;
+
+.record-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-24);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  @include from("sm") {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  &__title {
+    font: var(--font-heading-3);
+  }
+
+  &__meta {
+    color: var(--color-on-surface-variant);
+    font: var(--font-label);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    flex-shrink: 0;
+  }
+}

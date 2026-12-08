@@ -1,0 +1,9 @@
+@use "../tools" as *;
+
+a {
+  color: var(--color-primary);
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

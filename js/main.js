@@ -1,5 +1,13 @@
-import { juegos, logros } from './datos.js';
-import { pintarJuegos, pintarDetalleJuego, pintarUsuarios, pintarMensajes } from './ui.js';
+import {
+  pintarJuegos,
+  pintarDetalleJuego,
+  pintarUsuarios,
+  pintarMensajes,
+  pintarLogrosPerdibles,
+  pintarResumenCategorias,
+  pintaContenedorLogros,
+  contarLogrosPorCategoria
+} from './ui.js';
 import { obtenerTodos, obtenerPorId, crear, actualizar, borrar } from './almacen.js';
 import {
   validarObligatorio,
@@ -11,6 +19,9 @@ import {
   validarCondiciones,
   validarTelefono
 } from './validacion.js';
+
+const CLAVE_SESION = 'usuario_sesion';
+let alCambiarSesion = null;
 
 // marca el campo como invalido para css y lectores de pantalla y escribe el aviso
 function mostrarError(campo, spanError, mensaje) {
@@ -24,37 +35,309 @@ function limpiarError(campo, spanError) {
   spanError.textContent = '';
 }
 
-// referencias de las vistas del hito 1
-const listaJuegos = document.getElementById('lista-juegos');
-const detalleJuego = document.getElementById('detalle-juego');
-const listaLogrosJuego = document.getElementById('lista-logros-juego');
-const formBuscador = document.getElementById('form-buscador');
-
-// pinta el catalogo inicial si estamos en index.html
-if (listaJuegos) {
-  pintarJuegos(juegos, listaJuegos);
+// lee el usuario activo de sessionStorage
+function obtenerUsuarioSesion() {
+  const guardado = sessionStorage.getItem(CLAVE_SESION);
+  if (!guardado) {
+    return null;
+  }
+  return JSON.parse(guardado);
 }
 
-// evita que el buscador recargue la pagina al pulsar enter
-if (formBuscador) {
-  formBuscador.addEventListener('submit', (evento) => {
-    evento.preventDefault();
+// guarda el usuario en sessionStorage y refresca la cabecera
+function iniciarUsuarioSesion(usuario) {
+  const datosSesion = {
+    id: usuario.id,
+    nombreUsuario: usuario.nombreUsuario,
+    correo: usuario.correo
+  };
+  sessionStorage.setItem(CLAVE_SESION, JSON.stringify(datosSesion));
+  actualizarCabeceraSesion();
+  if (alCambiarSesion) {
+    alCambiarSesion();
+  }
+}
+
+// elimina la sesion activa y refresca la cabecera sin recargar
+function cerrarUsuarioSesion() {
+  sessionStorage.removeItem(CLAVE_SESION);
+  actualizarCabeceraSesion();
+  if (alCambiarSesion) {
+    alCambiarSesion();
+  }
+}
+
+// pinta en la barra superior el enlace de acceso o el nombre del usuario conectado
+function actualizarCabeceraSesion() {
+  const navSesion = document.getElementById('nav-sesion');
+  if (!navSesion) {
+    return;
+  }
+
+  navSesion.innerHTML = '';
+  const usuario = obtenerUsuarioSesion();
+
+  if (usuario) {
+    const saludo = document.createElement('span');
+    saludo.className = 'main-nav__link';
+    saludo.textContent = `Hola, ${usuario.nombreUsuario} `;
+
+    const botonSalir = document.createElement('button');
+    botonSalir.type = 'button';
+    botonSalir.className = 'button button--secondary';
+    botonSalir.textContent = 'Cerrar sesión';
+    botonSalir.addEventListener('click', cerrarUsuarioSesion);
+
+    navSesion.appendChild(saludo);
+    navSesion.appendChild(botonSalir);
+  } else {
+    const enlaceLogin = document.createElement('a');
+    enlaceLogin.className = 'main-nav__link';
+    enlaceLogin.href = 'usuarios.html#seccion-login';
+    enlaceLogin.textContent = 'Iniciar sesión';
+    navSesion.appendChild(enlaceLogin);
+  }
+}
+
+actualizarCabeceraSesion();
+
+// alterna el tema claro/oscuro cambiando data-theme en <html>
+const btnTema = document.getElementById('btn-tema');
+const temaGuardado = localStorage.getItem('tema');
+
+if (temaGuardado === 'light' || temaGuardado === 'dark') {
+  document.documentElement.dataset.theme = temaGuardado;
+}
+
+if (btnTema) {
+  btnTema.addEventListener('click', () => {
+    const oscuroSistema = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const temaActual = document.documentElement.dataset.theme || (oscuroSistema ? 'dark' : 'light');
+    const nuevoTema = temaActual === 'dark' ? 'light' : 'dark';
+
+    document.documentElement.dataset.theme = nuevoTema;
+    localStorage.setItem('tema', nuevoTema);
   });
 }
 
-// lee el parametro id de la url para cargar la ficha de juego y sus logros
-if (detalleJuego && listaLogrosJuego) {
-  const parametros = new URLSearchParams(window.location.search);
-  const idJuego = Number(parametros.get('id'));
-  const juegoSeleccionado = juegos.find((juego) => juego.id === idJuego);
-  const logrosAsociados = logros.filter((logro) => logro.juegoId === idJuego);
+// carga del fichero de texto plano con fetch y response.text() en index.html
+const textoAyuda = document.getElementById('texto-ayuda');
 
-  pintarDetalleJuego(juegoSeleccionado, logrosAsociados, detalleJuego, listaLogrosJuego);
+async function cargarTextoAyuda() {
+  if (!textoAyuda) {
+    return;
+  }
+
+  try {
+    const respuesta = await fetch('ayuda.txt');
+    if (!respuesta.ok) {
+      throw new Error(`Error ${respuesta.status} al cargar ayuda.txt`);
+    }
+    const contenido = await respuesta.text();
+    textoAyuda.textContent = contenido;
+  } catch {
+    textoAyuda.textContent = 'No se pudo cargar la guía rápida en este momento.';
+  }
 }
 
-// logica del formulario y listado de usuarios (usuarios.html)
+cargarTextoAyuda();
+
+// catalogo principal con busqueda, filtro y ordenacion en servidor (index.html)
+const listaJuegos = document.getElementById('lista-juegos');
+const estadoCatalogo = document.getElementById('estado-catalogo');
+const formBuscador = document.getElementById('form-buscador');
+const inputBusqueda = document.getElementById('input-busqueda');
+const filtroGenero = document.getElementById('filtro-genero');
+const ordenJuegos = document.getElementById('orden-juegos');
+
+async function cargarCatalogo() {
+  if (!listaJuegos) {
+    return;
+  }
+
+  if (estadoCatalogo) {
+    estadoCatalogo.textContent = 'Cargando catálogo...';
+  }
+
+  const parametros = new URLSearchParams();
+  const texto = inputBusqueda ? inputBusqueda.value.trim() : '';
+  const genero = filtroGenero ? filtroGenero.value : '';
+  const orden = ordenJuegos ? ordenJuegos.value : '';
+
+  if (texto) {
+    parametros.set('q', texto);
+  }
+  if (genero) {
+    parametros.set('genero', genero);
+  }
+  if (orden) {
+    const [campo, direccion] = orden.split('-');
+    parametros.set('_sort', campo);
+    parametros.set('_order', direccion);
+  }
+
+  try {
+    const juegos = await obtenerTodos('juegos', parametros);
+
+    if (juegos.length === 0) {
+      listaJuegos.innerHTML = '';
+      if (estadoCatalogo) {
+        estadoCatalogo.textContent = 'No se encontraron juegos con esos criterios.';
+      }
+      return;
+    }
+
+    if (estadoCatalogo) {
+      estadoCatalogo.textContent = '';
+    }
+    pintarJuegos(juegos, listaJuegos);
+  } catch {
+    listaJuegos.innerHTML = '';
+    if (estadoCatalogo) {
+      estadoCatalogo.textContent = 'Error al conectar con el servidor. Comprueba que la API está activa.';
+    }
+  }
+}
+
+if (listaJuegos) {
+  let temporizadorBusqueda = null;
+
+  if (formBuscador) {
+    formBuscador.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      cargarCatalogo();
+    });
+  }
+
+  if (inputBusqueda) {
+    inputBusqueda.addEventListener('input', () => {
+      clearTimeout(temporizadorBusqueda);
+      temporizadorBusqueda = setTimeout(cargarCatalogo, 200);
+    });
+  }
+
+  if (filtroGenero) {
+    filtroGenero.addEventListener('change', cargarCatalogo);
+  }
+
+  if (ordenJuegos) {
+    ordenJuegos.addEventListener('change', cargarCatalogo);
+  }
+
+  cargarCatalogo();
+}
+
+// ficha de juego y logros asociados desde el servidor (juego.html)
+const detalleJuego = document.getElementById('detalle-juego');
+const listaLogrosJuego = document.getElementById('lista-logros-juego');
+const listaLogrosPerdibles = document.getElementById('lista-logros-perdibles');
+const resumenCategorias = document.getElementById('resumen-categorias');
+const estadoJuego = document.getElementById('estado-juego');
+
+async function cargarDetalleJuego() {
+  if (!detalleJuego || !listaLogrosJuego) {
+    return;
+  }
+
+  const parametrosUrl = new URLSearchParams(window.location.search);
+  const idJuego = Number(parametrosUrl.get('id'));
+
+  if (!idJuego) {
+    pintarDetalleJuego(null, [], detalleJuego, listaLogrosJuego);
+    if (listaLogrosPerdibles) {
+      listaLogrosPerdibles.innerHTML = '';
+    }
+    if (resumenCategorias) {
+      resumenCategorias.innerHTML = '';
+    }
+    return;
+  }
+
+  if (estadoJuego) {
+    estadoJuego.textContent = 'Cargando ficha del juego...';
+  }
+
+  try {
+    const juegoSeleccionado = await obtenerPorId('juegos', idJuego);
+    const parametrosLogros = new URLSearchParams();
+    parametrosLogros.set('juegoId', idJuego);
+
+    const logrosAsociados = await obtenerTodos('logros', parametrosLogros);
+    const logrosPerdibles = logrosAsociados.filter((logro) => logro.perdible);
+
+    if (estadoJuego) {
+      estadoJuego.textContent = '';
+    }
+
+    pintarDetalleJuego(juegoSeleccionado, logrosAsociados, detalleJuego, listaLogrosJuego);
+
+    if (listaLogrosPerdibles) {
+      pintarLogrosPerdibles(logrosPerdibles, listaLogrosPerdibles);
+    }
+
+    if (resumenCategorias) {
+      const conteoCategorias = contarLogrosPorCategoria(logrosAsociados);
+      pintarResumenCategorias(conteoCategorias, resumenCategorias);
+    }
+  } catch (error) {
+    if (error.message.includes('404')) {
+      if (estadoJuego) {
+        estadoJuego.textContent = '';
+      }
+      pintarDetalleJuego(null, [], detalleJuego, listaLogrosJuego);
+      if (listaLogrosPerdibles) {
+        listaLogrosPerdibles.innerHTML = '';
+      }
+      if (resumenCategorias) {
+        resumenCategorias.innerHTML = '';
+      }
+    } else if (estadoJuego) {
+      estadoJuego.textContent = 'Error al conectar con el servidor al cargar la ficha.';
+    }
+  }
+}
+
+cargarDetalleJuego();
+
+// listado completo de logros por juego desde el servidor (logros.html)
+const contenedorLogros = document.getElementById('contenedor-logros');
+const estadoLogros = document.getElementById('estado-logros');
+
+async function cargarVistaLogros() {
+  if (!contenedorLogros) {
+    return;
+  }
+
+  if (estadoLogros) {
+    estadoLogros.textContent = 'Cargando logros...';
+  }
+
+  const parametrosUrl = new URLSearchParams(window.location.search);
+  const juegoId = Number(parametrosUrl.get('juegoId'));
+  const parametrosConsulta = new URLSearchParams();
+  parametrosConsulta.set('juegoId', juegoId);
+
+  try {
+    const logrosFiltrados = await obtenerTodos('logros', parametrosConsulta);
+    if (estadoLogros) {
+      estadoLogros.textContent = '';
+    }
+    pintaContenedorLogros(logrosFiltrados, contenedorLogros);
+  } catch {
+    contenedorLogros.innerHTML = '';
+    if (estadoLogros) {
+      estadoLogros.textContent = 'Error al conectar con el servidor al cargar los logros.';
+    }
+  }
+}
+
+cargarVistaLogros();
+
+// logica de inicio de sesion simulado, registro y listado de usuarios (usuarios.html)
+const formLogin = document.getElementById('form-login');
 const formRegistro = document.getElementById('form-registro');
 const listaUsuarios = document.getElementById('lista-usuarios');
+const estadoUsuarios = document.getElementById('estado-usuarios');
 
 if (formRegistro && listaUsuarios) {
   const regUsuario = document.getElementById('reg-usuario');
@@ -63,6 +346,9 @@ if (formRegistro && listaUsuarios) {
   const regRepetir = document.getElementById('reg-repetir');
   const regFecha = document.getElementById('reg-fecha');
   const regCondiciones = document.getElementById('reg-condiciones');
+
+  const campoRegPassword = document.getElementById('campo-reg-password');
+  const campoRegRepetir = document.getElementById('campo-reg-repetir');
 
   const errorUsuario = document.getElementById('error-reg-usuario');
   const errorCorreo = document.getElementById('error-reg-correo');
@@ -76,10 +362,132 @@ if (formRegistro && listaUsuarios) {
   const textoBtnGuardar = btnGuardar.querySelector('span');
   const btnCancelar = document.getElementById('btn-cancelar-edicion');
 
-  // guarda el id del usuario en edicion o null si estamos creando uno nuevo
   let idEditando = null;
-  // registra que campos ha tocado ya el usuario para validar al escribir
   const tocados = {};
+
+  async function cargarUsuarios() {
+    if (estadoUsuarios) {
+      estadoUsuarios.textContent = 'Cargando usuarios...';
+    }
+
+    try {
+      const usuarios = await obtenerTodos('usuarios');
+      const sesion = obtenerUsuarioSesion();
+
+      if (estadoUsuarios) {
+        estadoUsuarios.textContent = sesion
+          ? `Sesión activa (${sesion.nombreUsuario}): puedes editar y borrar usuarios.`
+          : 'Inicia sesión arriba para habilitar el borrado de usuarios.';
+      }
+
+      pintarUsuarios(usuarios, listaUsuarios, Boolean(sesion));
+    } catch {
+      listaUsuarios.innerHTML = '';
+      if (estadoUsuarios) {
+        estadoUsuarios.textContent = 'Error al conectar con el servidor al cargar los usuarios.';
+      }
+    }
+  }
+
+  alCambiarSesion = cargarUsuarios;
+
+  if (formLogin) {
+    const loginUsuario = document.getElementById('login-usuario');
+    const loginCorreo = document.getElementById('login-correo');
+    const errorLoginUsuario = document.getElementById('error-login-usuario');
+    const errorLoginCorreo = document.getElementById('error-login-correo');
+    const estadoLogin = document.getElementById('estado-login');
+    const tocadosLogin = {};
+
+    function comprobarLoginUsuario() {
+      let error = validarObligatorio(loginUsuario.value);
+      if (!error) {
+        error = validarLongitud(loginUsuario.value, loginUsuario.minLength, loginUsuario.maxLength);
+      }
+      if (error) {
+        mostrarError(loginUsuario, errorLoginUsuario, error);
+        return false;
+      }
+      limpiarError(loginUsuario, errorLoginUsuario);
+      return true;
+    }
+
+    function comprobarLoginCorreo() {
+      let error = validarObligatorio(loginCorreo.value);
+      if (!error) {
+        error = validarEmail(loginCorreo.value);
+      }
+      if (error) {
+        mostrarError(loginCorreo, errorLoginCorreo, error);
+        return false;
+      }
+      limpiarError(loginCorreo, errorLoginCorreo);
+      return true;
+    }
+
+    loginUsuario.addEventListener('blur', () => {
+      tocadosLogin.usuario = true;
+      comprobarLoginUsuario();
+    });
+    loginUsuario.addEventListener('input', () => {
+      if (tocadosLogin.usuario) {
+        comprobarLoginUsuario();
+      }
+    });
+
+    loginCorreo.addEventListener('blur', () => {
+      tocadosLogin.correo = true;
+      comprobarLoginCorreo();
+    });
+    loginCorreo.addEventListener('input', () => {
+      if (tocadosLogin.correo) {
+        comprobarLoginCorreo();
+      }
+    });
+
+    formLogin.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      estadoLogin.textContent = '';
+
+      tocadosLogin.usuario = true;
+      tocadosLogin.correo = true;
+
+      const usuarioValido = comprobarLoginUsuario();
+      const correoValido = comprobarLoginCorreo();
+
+      if (!usuarioValido) {
+        loginUsuario.focus();
+        return;
+      }
+      if (!correoValido) {
+        loginCorreo.focus();
+        return;
+      }
+
+      estadoLogin.textContent = 'Comprobando credenciales...';
+
+      const parametros = new URLSearchParams();
+      parametros.set('nombreUsuario', loginUsuario.value.trim());
+      parametros.set('correo', loginCorreo.value.trim());
+
+      try {
+        const coincidencias = await obtenerTodos('usuarios', parametros);
+
+        if (coincidencias.length === 0) {
+          estadoLogin.textContent = 'Acceso denegado: no coincide ningún usuario con ese correo.';
+          return;
+        }
+
+        formLogin.reset();
+        tocadosLogin.usuario = false;
+        tocadosLogin.correo = false;
+        estadoLogin.textContent = '';
+        iniciarUsuarioSesion(coincidencias[0]);
+      } catch {
+        estadoLogin.textContent = 'Error al conectar con el servidor para iniciar sesión.';
+      }
+    });
+  }
 
   function comprobarUsuario() {
     let error = null;
@@ -114,9 +522,12 @@ if (formRegistro && listaUsuarios) {
   }
 
   function comprobarPassword() {
+    if (idEditando !== null) {
+      limpiarError(regPassword, errorPassword);
+      return true;
+    }
     let error = null;
-    // al editar un usuario existente la contraseña pasa a ser opcional
-    if (idEditando === null && regPassword.required) {
+    if (regPassword.required) {
       error = validarObligatorio(regPassword.value);
     }
     if (!error && regPassword.value !== '') {
@@ -131,8 +542,12 @@ if (formRegistro && listaUsuarios) {
   }
 
   function comprobarRepetir() {
+    if (idEditando !== null) {
+      limpiarError(regRepetir, errorRepetir);
+      return true;
+    }
     let error = null;
-    if (idEditando === null && regRepetir.required) {
+    if (regRepetir.required) {
       error = validarObligatorio(regRepetir.value);
     }
     if (!error) {
@@ -190,18 +605,22 @@ if (formRegistro && listaUsuarios) {
     tocados.condiciones = false;
   }
 
-  // devuelve el formulario al estado inicial de alta
   function salirModoEdicion() {
     idEditando = null;
     tituloForm.textContent = 'Registro de usuario';
     textoBtnGuardar.textContent = 'Registrar usuario';
     btnCancelar.hidden = true;
+    if (campoRegPassword) {
+      campoRegPassword.hidden = false;
+    }
+    if (campoRegRepetir) {
+      campoRegRepetir.hidden = false;
+    }
     formRegistro.reset();
     limpiarTocados();
     limpiarTodosLosErrores();
   }
 
-  // valida cada campo al perder el foco y mientras se corrige si ya fue tocado
   regUsuario.addEventListener('blur', () => {
     tocados.usuario = true;
     comprobarUsuario();
@@ -230,7 +649,6 @@ if (formRegistro && listaUsuarios) {
     if (tocados.password) {
       comprobarPassword();
     }
-    // revalida repetir contraseña si el usuario cambia la original
     if (tocados.repetir) {
       comprobarRepetir();
     }
@@ -263,8 +681,7 @@ if (formRegistro && listaUsuarios) {
 
   btnCancelar.addEventListener('click', salirModoEdicion);
 
-  // valida todo al enviar y crea o actualiza en localstorage
-  formRegistro.addEventListener('submit', (evento) => {
+  formRegistro.addEventListener('submit', async (evento) => {
     evento.preventDefault();
 
     tocados.usuario = true;
@@ -281,7 +698,6 @@ if (formRegistro && listaUsuarios) {
     const fechaValida = comprobarFecha();
     const condicionesValidas = comprobarCondiciones();
 
-    // lleva el foco al primer campo con error
     if (!usuarioValido) {
       regUsuario.focus();
       return;
@@ -307,7 +723,6 @@ if (formRegistro && listaUsuarios) {
       return;
     }
 
-    // no guarda la contraseña en localstorage por seguridad
     const datosUsuario = {
       nombreUsuario: regUsuario.value.trim(),
       correo: regCorreo.value.trim(),
@@ -315,20 +730,29 @@ if (formRegistro && listaUsuarios) {
       condiciones: regCondiciones.checked
     };
 
-    if (idEditando !== null) {
-      actualizar('usuarios', idEditando, datosUsuario);
-      salirModoEdicion();
-    } else {
-      crear('usuarios', datosUsuario);
-      formRegistro.reset();
-      limpiarTocados();
+    if (estadoUsuarios) {
+      estadoUsuarios.textContent = idEditando !== null ? 'Guardando cambios...' : 'Registrando usuario...';
     }
 
-    pintarUsuarios(obtenerTodos('usuarios'), listaUsuarios);
+    try {
+      if (idEditando !== null) {
+        await actualizar('usuarios', idEditando, datosUsuario);
+        salirModoEdicion();
+      } else {
+        await crear('usuarios', datosUsuario);
+        formRegistro.reset();
+        limpiarTocados();
+      }
+
+      await cargarUsuarios();
+    } catch {
+      if (estadoUsuarios) {
+        estadoUsuarios.textContent = 'Error al guardar el usuario en el servidor. Inténtalo de nuevo.';
+      }
+    }
   });
 
-  // delegacion de eventos en la lista para gestionar editar y borrar
-  listaUsuarios.addEventListener('click', (evento) => {
+  listaUsuarios.addEventListener('click', async (evento) => {
     const boton = evento.target;
     if (boton.tagName !== 'BUTTON') {
       return;
@@ -338,47 +762,76 @@ if (formRegistro && listaUsuarios) {
     const id = Number(boton.dataset.id);
 
     if (accion === 'borrar') {
+      if (!obtenerUsuarioSesion()) {
+        return;
+      }
+
       if (confirm('¿Seguro que quieres borrar este usuario?')) {
-        borrar('usuarios', id);
-        if (idEditando === id) {
-          salirModoEdicion();
+        if (estadoUsuarios) {
+          estadoUsuarios.textContent = 'Eliminando usuario...';
         }
-        pintarUsuarios(obtenerTodos('usuarios'), listaUsuarios);
+        try {
+          await borrar('usuarios', id);
+          if (idEditando === id) {
+            salirModoEdicion();
+          }
+          await cargarUsuarios();
+        } catch {
+          if (estadoUsuarios) {
+            estadoUsuarios.textContent = 'Error al eliminar el usuario en el servidor.';
+          }
+        }
       }
     }
 
     if (accion === 'editar') {
-      const usuario = obtenerPorId('usuarios', id);
-      if (!usuario) {
-        return;
+      if (estadoUsuarios) {
+        estadoUsuarios.textContent = 'Cargando datos del usuario...';
       }
 
-      limpiarTodosLosErrores();
-      limpiarTocados();
+      try {
+        const usuario = await obtenerPorId('usuarios', id);
 
-      // rellena el formulario con los datos actuales del usuario
-      regUsuario.value = usuario.nombreUsuario;
-      regCorreo.value = usuario.correo;
-      regFecha.value = usuario.fechaNacimiento;
-      regCondiciones.checked = usuario.condiciones;
-      regPassword.value = '';
-      regRepetir.value = '';
+        limpiarTodosLosErrores();
+        limpiarTocados();
 
-      idEditando = id;
-      tituloForm.textContent = `Editando usuario: ${usuario.nombreUsuario}`;
-      textoBtnGuardar.textContent = 'Guardar cambios';
-      btnCancelar.hidden = false;
-      regUsuario.focus();
+        regUsuario.value = usuario.nombreUsuario;
+        regCorreo.value = usuario.correo;
+        regFecha.value = usuario.fechaNacimiento;
+        regCondiciones.checked = usuario.condiciones;
+        regPassword.value = '';
+        regRepetir.value = '';
+
+        if (campoRegPassword) {
+          campoRegPassword.hidden = true;
+        }
+        if (campoRegRepetir) {
+          campoRegRepetir.hidden = true;
+        }
+
+        idEditando = id;
+        tituloForm.textContent = `Editando usuario: ${usuario.nombreUsuario}`;
+        textoBtnGuardar.textContent = 'Guardar cambios';
+        btnCancelar.hidden = false;
+        if (estadoUsuarios) {
+          estadoUsuarios.textContent = '';
+        }
+        regUsuario.focus();
+      } catch {
+        if (estadoUsuarios) {
+          estadoUsuarios.textContent = 'Error al cargar el usuario desde el servidor.';
+        }
+      }
     }
   });
 
-  // carga inicial de usuarios al abrir la pagina
-  pintarUsuarios(obtenerTodos('usuarios'), listaUsuarios);
+  cargarUsuarios();
 }
 
 // logica del formulario de contacto y mensajes enviados (contacto.html)
 const formContacto = document.getElementById('form-contacto');
 const listaMensajes = document.getElementById('lista-mensajes');
+const estadoContacto = document.getElementById('estado-contacto');
 
 if (formContacto && listaMensajes) {
   const conNombre = document.getElementById('con-nombre');
@@ -403,7 +856,33 @@ if (formContacto && listaMensajes) {
   let idEditando = null;
   const tocados = {};
 
-  // autorrellena nombre y correo si existen de un envio anterior en localstorage
+  async function cargarMensajes() {
+    if (estadoContacto) {
+      estadoContacto.textContent = 'Cargando mensajes...';
+    }
+
+    try {
+      const mensajes = await obtenerTodos('mensajes');
+      const sesion = obtenerUsuarioSesion();
+
+      if (estadoContacto) {
+        estadoContacto.textContent = sesion
+          ? `Sesión activa (${sesion.nombreUsuario}): puedes editar y borrar mensajes.`
+          : 'Inicia sesión para habilitar el borrado de mensajes.';
+      }
+
+      pintarMensajes(mensajes, listaMensajes, Boolean(sesion));
+    } catch {
+      listaMensajes.innerHTML = '';
+      if (estadoContacto) {
+        estadoContacto.textContent = 'Error al conectar con el servidor al cargar los mensajes.';
+      }
+    }
+  }
+
+  alCambiarSesion = cargarMensajes;
+
+  // recuerda nombre y correo guardados de un envio anterior
   const nombreGuardado = localStorage.getItem('contacto_nombre');
   const correoGuardado = localStorage.getItem('contacto_correo');
   if (nombreGuardado) {
@@ -413,7 +892,6 @@ if (formContacto && listaMensajes) {
     conCorreo.value = correoGuardado;
   }
 
-  // actualiza en tiempo real los caracteres escritos frente al maximo
   function actualizarContador() {
     const escritos = conMensaje.value.length;
     const maximo = conMensaje.maxLength;
@@ -455,7 +933,6 @@ if (formContacto && listaMensajes) {
     return true;
   }
 
-  // pasa el estado de la casilla de llamada para aplicar la regla condicional
   function comprobarTelefono() {
     const error = validarTelefono(conTelefono.value, conLlamada.checked);
     if (error) {
@@ -553,7 +1030,6 @@ if (formContacto && listaMensajes) {
     }
   });
 
-  // al marcar o desmarcar llamada cambia la obligatoriedad del telefono y lo revalida
   conLlamada.addEventListener('change', () => {
     conTelefono.required = conLlamada.checked;
     tocados.telefono = true;
@@ -582,7 +1058,7 @@ if (formContacto && listaMensajes) {
 
   btnCancelar.addEventListener('click', salirModoEdicion);
 
-  formContacto.addEventListener('submit', (evento) => {
+  formContacto.addEventListener('submit', async (evento) => {
     evento.preventDefault();
 
     tocados.nombre = true;
@@ -627,26 +1103,34 @@ if (formContacto && listaMensajes) {
       mensaje: conMensaje.value.trim()
     };
 
-    // guarda nombre y correo para recordarlos la proxima vez
-    localStorage.setItem('contacto_nombre', datosMensaje.nombre);
-    localStorage.setItem('contacto_correo', datosMensaje.correo);
-
-    if (idEditando !== null) {
-      actualizar('mensajes', idEditando, datosMensaje);
-      salirModoEdicion();
-    } else {
-      crear('mensajes', datosMensaje);
-      formContacto.reset();
-      conTelefono.required = false;
-      limpiarTocados();
-      actualizarContador();
+    if (estadoContacto) {
+      estadoContacto.textContent = idEditando !== null ? 'Guardando cambios...' : 'Enviando mensaje...';
     }
 
-    pintarMensajes(obtenerTodos('mensajes'), listaMensajes);
+    try {
+      if (idEditando !== null) {
+        await actualizar('mensajes', idEditando, datosMensaje);
+        salirModoEdicion();
+      } else {
+        await crear('mensajes', datosMensaje);
+        formContacto.reset();
+        conTelefono.required = false;
+        limpiarTocados();
+        actualizarContador();
+      }
+
+      localStorage.setItem('contacto_nombre', datosMensaje.nombre);
+      localStorage.setItem('contacto_correo', datosMensaje.correo);
+
+      await cargarMensajes();
+    } catch {
+      if (estadoContacto) {
+        estadoContacto.textContent = 'Error al enviar el mensaje al servidor. Inténtalo de nuevo.';
+      }
+    }
   });
 
-  // delegacion de eventos para editar o borrar mensajes enviados
-  listaMensajes.addEventListener('click', (evento) => {
+  listaMensajes.addEventListener('click', async (evento) => {
     const boton = evento.target;
     if (boton.tagName !== 'BUTTON') {
       return;
@@ -656,41 +1140,63 @@ if (formContacto && listaMensajes) {
     const id = Number(boton.dataset.id);
 
     if (accion === 'borrar') {
+      if (!obtenerUsuarioSesion()) {
+        return;
+      }
+
       if (confirm('¿Seguro que quieres borrar este mensaje?')) {
-        borrar('mensajes', id);
-        if (idEditando === id) {
-          salirModoEdicion();
+        if (estadoContacto) {
+          estadoContacto.textContent = 'Eliminando mensaje...';
         }
-        pintarMensajes(obtenerTodos('mensajes'), listaMensajes);
+        try {
+          await borrar('mensajes', id);
+          if (idEditando === id) {
+            salirModoEdicion();
+          }
+          await cargarMensajes();
+        } catch {
+          if (estadoContacto) {
+            estadoContacto.textContent = 'Error al eliminar el mensaje en el servidor.';
+          }
+        }
       }
     }
 
     if (accion === 'editar') {
-      const mensaje = obtenerPorId('mensajes', id);
-      if (!mensaje) {
-        return;
+      if (estadoContacto) {
+        estadoContacto.textContent = 'Cargando mensaje...';
       }
 
-      limpiarTodosLosErrores();
-      limpiarTocados();
+      try {
+        const mensaje = await obtenerPorId('mensajes', id);
 
-      conNombre.value = mensaje.nombre;
-      conCorreo.value = mensaje.correo;
-      conTelefono.value = mensaje.telefono;
-      conLlamada.checked = mensaje.prefieroLlamada;
-      conTelefono.required = mensaje.prefieroLlamada;
-      conMotivo.value = mensaje.motivo;
-      conMensaje.value = mensaje.mensaje;
-      actualizarContador();
+        limpiarTodosLosErrores();
+        limpiarTocados();
 
-      idEditando = id;
-      tituloForm.textContent = `Editando mensaje de: ${mensaje.nombre}`;
-      textoBtnEnviar.textContent = 'Guardar cambios';
-      btnCancelar.hidden = false;
-      conNombre.focus();
+        conNombre.value = mensaje.nombre;
+        conCorreo.value = mensaje.correo;
+        conTelefono.value = mensaje.telefono;
+        conLlamada.checked = mensaje.prefieroLlamada;
+        conTelefono.required = mensaje.prefieroLlamada;
+        conMotivo.value = mensaje.motivo;
+        conMensaje.value = mensaje.mensaje;
+        actualizarContador();
+
+        idEditando = id;
+        tituloForm.textContent = `Editando mensaje de: ${mensaje.nombre}`;
+        textoBtnEnviar.textContent = 'Guardar cambios';
+        btnCancelar.hidden = false;
+        if (estadoContacto) {
+          estadoContacto.textContent = '';
+        }
+        conNombre.focus();
+      } catch {
+        if (estadoContacto) {
+          estadoContacto.textContent = 'Error al cargar el mensaje desde el servidor.';
+        }
+      }
     }
   });
 
-  // carga inicial de mensajes al abrir la pagina
-  pintarMensajes(obtenerTodos('mensajes'), listaMensajes);
+  cargarMensajes();
 }

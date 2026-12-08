@@ -39,34 +39,49 @@ El proyecto vincula la investigación, la arquitectura, el sistema visual y los 
 
 En esta parte del repositorio se desarrolla la aplicación funcional de **CaminandoLogros** con HTML, CSS y JavaScript modular (`ES Modules`), partiendo de los tokens y vistas definidas en DIW y respetando la restricción WSG 2.4 (peso inicial inferior a 500 KB por página).
 
+### Cómo arrancar el proyecto
+
+1. Instalar las dependencias del proyecto:
+   ```bash
+   npm install
+   ```
+2. En una terminal, levantar la API falsa con `json-server` (escucha en `http://localhost:3000` usando `db.json`):
+   ```bash
+   npm run api
+   ```
+3. En otra terminal o desde VS Code (por ejemplo con Live Server), abrir la web empezando por `index.html`. El archivo `.vscode/settings.json` ignora `db.json` para evitar recargas automáticas al guardar datos.
+
 ### Estructura de código
 
 - `index.html`, `juego.html`, `logros.html`, `crear-run.html`, `mis-runs.html`, `usuarios.html` y `contacto.html`: páginas HTML de la aplicación.
-- `css/variables.css` y `css/styles.css`: tokens de color, tipografía y espaciado extraídos de Figma junto con los estilos de componentes, formularios y estados de validación.
-- `js/datos.js`: catálogo de juegos y listado de logros relacionados mediante `juegoId`.
-- `js/almacen.js`: capa de persistencia sobre `localStorage` con operaciones CRUD (`obtenerTodos`, `obtenerPorId`, `crear`, `actualizar`, `borrar`).
-- `js/validacion.js`: funciones puras de validación reutilizables para los formularios de registro y contacto.
-- `js/ui.js`: funciones encargadas de construir y pintar los elementos en el DOM (juegos, logros, usuarios y mensajes).
-- `js/main.js`: lógica principal de navegación, lectura de parámetros, recordatorio de datos en `localStorage`, validación de formularios y delegación de eventos.
-- `img/`: iconos SVG exportados desde Figma.
+- `scss/` y `css/main.css`: estilos organizados en Sass y compilados a `css/main.css` con tokens de color, modo claro/oscuro y componentes BEM.
+- `db.json`: base de datos de `json-server` con las colecciones `juegos`, `logros`, `usuarios` y `mensajes`.
+- `ayuda.txt`: fichero de texto plano con la guía rápida que se carga en `index.html` mediante `fetch`.
+- `js/almacen.js`: capa de acceso a la API REST (`http://localhost:3000`) mediante `fetch` con `async/await` (`obtenerTodos`, `obtenerPorId`, `crear`, `actualizar`, `borrar`).
+- `js/validacion.js`: funciones puras de validación reutilizables para los formularios de acceso, registro y contacto.
+- `js/ui.js`: funciones encargadas de construir y pintar los elementos en el DOM (juegos, logros, resumen por categoría, usuarios y mensajes).
+- `js/main.js`: lógica principal de carga asíncrona, filtros y ordenación, tema claro/oscuro, sesión simulada en `sessionStorage`, validación de formularios y delegación de eventos.
+- `img/`: iconos SVG y portadas de los juegos.
 
 ### Backlog
 
 Ordenado por prioridad y dividido en tareas pequeñas para probar cada pieza por separado:
 
-- [x] **Estructura base y datos de ejemplo (Hito 1):** organizar las carpetas (`css/`, `js/`, `img/`), configurar ESLint y definir las entidades `juegos` y `logros` en `datos.js`.
-- [x] **Menú de navegación (Hito 1 y Hito 2):** barra superior común en todas las vistas con enlaces a `Explorar`, `Mis Runs`, `Crear Run`, `Usuarios` y `Contacto`.
-- [x] **Listado principal de juegos (Hito 1):** generar desde JavaScript la cuadrícula de tarjetas de juegos en `index.html` leyendo desde `datos.js`.
-- [x] **Ficha detalle de juego (Hito 1):** cargar en `juego.html` la información del título seleccionado y su listado de logros asociados.
-- [x] **Capa de datos en `localStorage` (Hito 2):** implementar el módulo `almacen.js` para centralizar la lectura, creación, actualización y borrado de registros.
+- [x] **Estructura base y datos de ejemplo (Hito 1):** organizar las carpetas (`css/`, `js/`, `img/`), configurar ESLint y definir las entidades `juegos` y `logros`.
+- [x] **Menú de navegación (Hito 1, 2 y 3):** barra superior común en todas las vistas con enlaces a `Explorar`, `Mis Runs`, `Crear Run`, `Usuarios`, `Contacto` y estado de sesión.
+- [x] **Listado principal de juegos (Hito 1 y Hito 3):** generar desde JavaScript la cuadrícula de tarjetas de juegos en `index.html` cargando los datos desde la API.
+- [x] **Ficha detalle de juego y vista de logros (Hito 1 y Hito 3):** cargar en `juego.html` la información del título seleccionado, resumen por categoría, logros destacados y perdibles, y mostrar el listado completo en `logros.html`.
+- [x] **Capa de datos en `localStorage` (Hito 2) y migración a API falsa (Hito 3):** sustituir `datos.js` y `localStorage` por `db.json` y `json-server` manteniendo la interfaz de `almacen.js` con `fetch` y `async/await`.
 - [x] **Módulo de validación (Hito 2):** implementar `validacion.js` con comprobaciones de obligatoriedad, longitud, correo, contraseña, edad mínima y teléfono.
-- [x] **Registro y gestión de usuarios (Hito 2):** formulario con validación en tiempo real (`blur` e `input`) y listado con edición precargada y borrado en `usuarios.html`.
-- [x] **Formulario de contacto y recordatorio en `localStorage` (Hito 2):** validación entre campos (teléfono obligatorio si se prefiere llamada), contador de caracteres, listado de mensajes con edición y borrado, y persistencia de nombre y correo en `localStorage`.
-- [ ] **Buscador de juegos:** filtrar el catálogo de `Explorar` por nombre en tiempo real.
+- [x] **Registro y gestión de usuarios (Hito 2 y Hito 3):** formulario con validación en tiempo real (`blur` e `input`) y listado conectado al servidor con edición precargada y borrado en `usuarios.html`.
+- [x] **Formulario de contacto y recordatorio en `localStorage` (Hito 2 y Hito 3):** validación entre campos, contador de caracteres, listado de mensajes en servidor y persistencia de nombre y correo en `localStorage`.
+- [x] **Buscador, filtro y ordenación de juegos (Hito 3):** filtrar en `index.html` por texto en tiempo real, género y ordenación combinables en servidor mediante `URLSearchParams`.
+- [x] **Carga de texto externo y estados de red (Hito 3):** mostrar avisos de carga, lista vacía y error en cada vista y cargar `ayuda.txt` con `response.text()`.
+- [x] **Inicio de sesión simulado (Hito 3):** formulario de acceso en `usuarios.html` con `sessionStorage`, cabecera dinámica sin recarga y permisos de borrado condicionales.
+- [x] **Cambio de tema claro/oscuro:** conectar el botón de la cabecera con `data-theme` y guardar la preferencia del usuario en `localStorage`.
 - [ ] **Filtro de logros por categoría:** filtrar los logros dentro de un juego por `Todos`, `Perdibles`, `Dificultad` y `Recompensas`.
-- [ ] **Alta de run con validación:** formulario en `crear-run.html` para crear una run personalizada eligiendo juego, nombre y logros, guardándola en `localStorage`.
+- [ ] **Alta de run con validación:** formulario en `crear-run.html` para crear una run personalizada eligiendo juego, nombre y logros.
 - [ ] **Seguimiento en Mis Runs:** mostrar en `mis-runs.html` las partidas guardadas y permitir marcar logros como completados para calcular el progreso.
-- [ ] **Cambio de tema claro/oscuro:** conectar el botón de la cabecera con `data-theme="dark"` y guardar la preferencia del usuario.
 - [ ] **Conversión a SPA:** gestionar las rutas y el cambio de vistas desde JavaScript sin recargar la página.
 
 ### Mapa de pantallas
@@ -75,12 +90,12 @@ Ordenado por prioridad y dividido en tareas pequeñas para probar cada pieza por
 - **Explorar (`index.html`):** vista principal con el buscador y el listado en cuadrícula de los juegos disponibles. Muestra la portada, el título, el total de logros, los logros perdibles y la etiqueta de género de cada juego.
 - **Mis Runs (`mis-runs.html`):** vista con el listado de runs guardadas agrupadas por juego y el porcentaje de logros completados en cada una. *(Enlazada en el menú para próximos hitos).*
 - **Crear Run (`crear-run.html`):** vista con formulario para configurar una nueva run seleccionando el juego, un nombre de partida y los logros objetivo. *(Enlazada en el menú para próximos hitos).*
-- **Usuarios (`usuarios.html`):** vista con el formulario de alta y edición de cuentas de usuario y el listado de usuarios registrados con opciones para editar y borrar.
+- **Usuarios (`usuarios.html`):** vista con el formulario de inicio de sesión simulado, el formulario de alta y edición de cuentas de usuario y el listado de usuarios registrados con opciones para editar y borrar.
 - **Contacto (`contacto.html`):** vista con el formulario de soporte o sugerencias sobre juegos y logros, autorrelleno de nombre y correo desde `localStorage` y listado de mensajes enviados con opciones para editar y borrar.
 
 **Vistas de detalle (enlazadas desde cada ficha de juego):**
 - **Detalle de juego (`juego.html?id=...`):** ficha individual a la que se accede al pulsar cualquier tarjeta desde Explorar. Muestra la portada, el título, el género, la sinopsis, los indicadores de nota, total de logros y duración estimada, los botones de acción (`Crear Run` y `Ver Logros`) y el listado de logros asociados al juego.
-- **Ver logros (`logros.html?juegoId=...`):** vista extendida de los logros de un juego concreto con su etiqueta de categoría, la recompensa que desbloquea dentro del juego y los pasos para conseguirlo. *(Enlazada desde la ficha de juego para próximos hitos).*
+- **Ver logros (`logros.html?juegoId=...`):** vista extendida de los logros de un juego concreto con su etiqueta de categoría, la recompensa que desbloquea dentro del juego y los pasos para conseguirlo.
 
 ---
 
@@ -129,3 +144,47 @@ Ordenado por prioridad y dividido en tareas pequeñas para probar cada pieza por
 
 - **Reutilizar los formularios para crear y editar registros:** gestionar el estado `idEditando` en ambos formularios (manteniendo las contraseñas obligatorias al registrar pero opcionales al editar un usuario, y sincronizando la obligatoriedad del teléfono al editar un mensaje), además de restaurar textos, botones y errores al cancelar o terminar la edición.
 - **Coordinar las validaciones cruzadas y los eventos en tiempo real:** lograr que los errores no salten antes de que el usuario salga del campo (`blur`), que desaparezcan al corregir (`input`) y que marcar o desmarcar la casilla de llamada actualice al momento el estado del campo teléfono.
+
+---
+
+## Hito 3
+
+### Ventajas e inconvenientes de la carga asíncrona
+
+Tener los datos en una API (`db.json` servido por `json-server`) en lugar de dentro de `datos.js` o `localStorage` separa el código de los datos: puedo añadir o editar juegos, usuarios o mensajes sin tocar el JavaScript y sin bloquear la página mientras llegan las respuestas.
+
+La contrapartida es que la app pasa a depender de que el servidor esté encendido y responda bien. Ahora hay un tiempo de espera y pueden fallar las peticiones por caída del servidor o por un código de error como 404. Por eso en CaminandoLogros he tenido que eliminar `datos.js`, pasar todas las operaciones de `almacen.js` y `main.js` a funciones `async` con `await`, envolver cada llamada en `try/catch` y añadir mensajes visibles de «Cargando...», lista vacía y error en los contenedores de estado de cada vista. También he cambiado el envío de formularios para que solo se vacíen si el `POST` o `PUT` termina bien; si el servidor falla, el usuario no pierde lo que había escrito.
+
+### Por qué `fetch` con `async/await`
+
+Frente a `XMLHttpRequest`, `fetch` es más directo y no obliga a montar escuchadores para eventos de estado ni a gestionar manualmente la lectura de la respuesta. Frente a encadenar `.then()`, usar `async/await` hace que el flujo se lea en orden normal, especialmente cuando una vista necesita varias peticiones seguidas (como `juego.html`, que primero pide el juego con `obtenerPorId` y luego sus logros con `obtenerTodos`) y cuando hay que recoger tanto errores de red como respuestas con `!respuesta.ok` en un único `try/catch`.
+
+Por ejemplo, así queda el envío de un nuevo registro en `js/almacen.js`:
+
+```js
+export async function crear(coleccion, dato) {
+  const respuesta = await fetch(`${URL_API}/${coleccion}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dato)
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(`Error ${respuesta.status} al crear en ${coleccion}`);
+  }
+
+  return respuesta.json();
+}
+```
+
+### Qué protege y qué no el inicio de sesión simulado
+
+El login de `usuarios.html` comprueba contra `/usuarios` si existe un registro con ese nombre de usuario y correo, guarda los datos básicos en `sessionStorage` y actualiza la cabecera (`#nav-sesion`) y los botones de borrado en `usuarios.html` y `contacto.html` sin recargar la página.
+
+Esto solo sirve para adaptar la interfaz y simular el comportamiento de una sesión, pero no ofrece seguridad real. Ocultar el botón de borrar en el DOM no impide que cualquiera modifique `sessionStorage` en las herramientas del navegador o envíe una petición `DELETE` directa a `http://localhost:3000/usuarios/1`. Además no se comprueba contraseña porque no se guarda en `db.json`. En una app real haría falta un backend que guarde contraseñas con hash seguro, valide las credenciales en el servidor, genere una cookie de sesión (`HttpOnly`) o un token firmado y compruebe permisos en el servidor en cada petición antes de modificar o borrar datos.
+
+### Petición JSON frente a la carga de `ayuda.txt`
+
+Cuando un usuario se registra desde `usuarios.html`, la app lanza una petición `POST` a `http://localhost:3000/usuarios`. En la URL va la colección destino (`/usuarios`), en las cabeceras va `Content-Type: application/json` y en el cuerpo (`body`) viaja el objeto serializado con `JSON.stringify` (`nombreUsuario`, `correo`, `fechaNacimiento` y `condiciones`). El servidor responde en formato JSON con el usuario guardado y el `id` que ha generado, y `almacen.js` lo convierte a objeto con `respuesta.json()`. En el buscador de `index.html`, en cambio, la petición es `GET` sin cuerpo y los filtros viajan en la URL mediante `URLSearchParams` (por ejemplo, `/juegos?q=Resident&genero=Survival+Horror&_sort=nota&_order=desc`), recibiendo también un array en JSON.
+
+En cambio, para cargar el bloque de ayuda en `index.html` se hace un `GET` simple a `ayuda.txt` sin parámetros ni cuerpo. La respuesta llega en texto plano, así que en lugar de `respuesta.json()` se lee con `respuesta.text()` y se escribe tal cual en `#texto-ayuda` con `textContent`.

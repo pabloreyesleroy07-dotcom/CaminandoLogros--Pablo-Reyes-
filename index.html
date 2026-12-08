@@ -3,47 +3,86 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CaminandoLogros - Explorar</title>
-  <link rel="stylesheet" href="css/variables.css">
-  <link rel="stylesheet" href="css/styles.css">
+  <meta name="color-scheme" content="light dark">
+  <title>Explorar · CaminandoLogros</title>
+  <meta name="description" content="Explora videojuegos, consulta logros perdibles y prepara tus runs en CaminandoLogros.">
+  <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
 
-  <header class="cabecera">
-    <a href="index.html" class="logo">CaminandoLogros</a>
+  <!-- cabecera y navs -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-header__logo">CaminandoLogros</a>
 
-    <nav class="menu">
-      <button class="btn-tema" type="button" aria-label="Cambiar tema">
-        <img src="img/moon.svg" alt="Cambiar tema">
-      </button>
-      <a href="index.html">Explorar</a>
-      <a href="mis-runs.html">Mis Runs</a>
-      <a href="crear-run.html">Crear Run</a>
-      <a href="usuarios.html">Usuarios</a>
-      <a href="contacto.html">Contacto</a>
-    </nav>
+      <nav class="main-nav" aria-label="Principal">
+        <ul class="main-nav__list">
+          <li>
+            <button id="btn-tema" class="main-nav__theme-btn" type="button" aria-label="Cambiar tema claro u oscuro">
+              <img class="main-nav__theme-icon" src="img/moon.svg" alt="" width="20" height="20" aria-hidden="true">
+            </button>
+          </li>
+          <li><a class="main-nav__link" href="index.html" aria-current="page">Explorar</a></li>
+          <li><a class="main-nav__link" href="mis-runs.html">Mis Runs</a></li>
+          <li><a class="main-nav__link" href="crear-run.html">Crear Run</a></li>
+          <li><a class="main-nav__link" href="usuarios.html">Usuarios</a></li>
+          <li><a class="main-nav__link" href="contacto.html">Contacto</a></li>
+          <li id="nav-sesion"></li>
+        </ul>
+      </nav>
+    </div>
   </header>
 
-  <main class="contenedor">
-    <section class="hero">
-      <h1>Encuentra tus juegos favoritos y prepara tus runs</h1>
+  <!-- contenedor principal -->
+  <main class="container stack">
 
-      <form class="buscador" id="form-buscador">
-        <div class="campo-busqueda">
-          <img src="img/search.svg" alt="">
-          <input type="search" id="input-busqueda" placeholder="Buscar juego">
+    <!-- portada, buscador, filtro y ordenacion -->
+    <section class="hero">
+      <h1 class="hero__title">Encuentra tus juegos favoritos y prepara tus runs</h1>
+
+      <form class="search-form" id="form-buscador" role="search">
+        <label class="visually-hidden" for="input-busqueda">Buscar juego por título</label>
+        <div class="search-form__group">
+          <img class="search-form__icon" src="img/search.svg" alt="" width="18" height="18" aria-hidden="true">
+          <input class="search-form__input" type="search" id="input-busqueda" placeholder="Buscar juego">
         </div>
-        <button type="submit" class="btn-primario">
-          <img src="img/plus.svg" alt="">
+
+        <label class="visually-hidden" for="filtro-genero">Filtrar por género</label>
+        <select class="search-form__input" id="filtro-genero">
+          <option value="">Todos los géneros</option>
+          <option value="Survival Horror">Survival Horror</option>
+          <option value="Acción y Terror">Acción y Terror</option>
+        </select>
+
+        <label class="visually-hidden" for="orden-juegos">Ordenar juegos</label>
+        <select class="search-form__input" id="orden-juegos">
+          <option value="">Orden por defecto</option>
+          <option value="titulo-asc">Título (A - Z)</option>
+          <option value="nota-desc">Mejor nota</option>
+          <option value="totalLogros-desc">Más logros</option>
+          <option value="perdibles-asc">Menos perdibles</option>
+        </select>
+
+        <button type="submit" class="button">
+          <img class="button__icon" src="img/search.svg" alt="" width="16" height="16" aria-hidden="true">
           <span>Buscar</span>
         </button>
       </form>
     </section>
 
-    <section class="catalogo">
-      <h2>Juegos Populares</h2>
-      <div id="lista-juegos" class="grid-juegos"></div>
+    <!-- catalogo -->
+    <section class="stack" aria-labelledby="titulo-catalogo">
+      <h2 id="titulo-catalogo">Juegos Populares</h2>
+      <div id="estado-catalogo" role="status" aria-live="polite"></div>
+      <ul id="lista-juegos" class="grid"></ul>
     </section>
+
+    <!-- aviso cargado desde fichero de texto -->
+    <aside class="panel" aria-labelledby="titulo-ayuda">
+      <h2 id="titulo-ayuda">Cómo funciona</h2>
+      <p id="texto-ayuda">Cargando guía...</p>
+    </aside>
+
   </main>
 
   <script type="module" src="js/main.js"></script>

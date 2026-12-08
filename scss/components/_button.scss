@@ -1,0 +1,47 @@
+@use "../tools" as *;
+
+.button {
+  --button-bg: var(--color-primary);
+  --button-bg-hover: var(--color-primary-hover);
+  --button-fg: var(--color-on-primary);
+  --button-border: var(--color-primary);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 2.75rem;
+  padding: var(--space-8) var(--space-24);
+  border: 2px solid var(--button-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--button-bg);
+  color: var(--button-fg);
+  font: var(--font-label);
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--button-bg-hover);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &__icon {
+    width: 1rem;
+    height: 1rem;
+    filter: brightness(0) invert(1);
+  }
+
+  &--secondary {
+    --button-bg: var(--color-surface-raised);
+    --button-bg-hover: var(--color-surface-variant);
+    --button-fg: var(--color-on-surface);
+    --button-border: var(--color-border);
+  }
+}
+
+.button--secondary .button__icon {
+  filter: none;
+}

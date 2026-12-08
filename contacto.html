@@ -6,34 +6,41 @@
   <meta name="color-scheme" content="light dark">
   <title>Contacto · CaminandoLogros</title>
   <meta name="description" content="Formulario de contacto para reportar errores en logros o proponer nuevos juegos en CaminandoLogros.">
-  <link rel="stylesheet" href="css/variables.css">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
 
-  <header class="cabecera">
-    <a href="index.html" class="logo">CaminandoLogros</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-header__logo">CaminandoLogros</a>
 
-    <nav class="menu" aria-label="Principal">
-      <button class="btn-tema" type="button" aria-label="Cambiar tema">
-        <img src="img/moon.svg" alt="" width="20" height="20" aria-hidden="true">
-      </button>
-      <a href="index.html">Explorar</a>
-      <a href="mis-runs.html">Mis Runs</a>
-      <a href="crear-run.html">Crear Run</a>
-      <a href="usuarios.html">Usuarios</a>
-      <a href="contacto.html" aria-current="page">Contacto</a>
-    </nav>
+      <nav class="main-nav" aria-label="Principal">
+        <ul class="main-nav__list">
+          <li>
+            <button id="btn-tema" class="main-nav__theme-btn" type="button" aria-label="Cambiar tema claro u oscuro">
+              <img class="main-nav__theme-icon" src="img/moon.svg" alt="" width="20" height="20" aria-hidden="true">
+            </button>
+          </li>
+          <li><a class="main-nav__link" href="index.html">Explorar</a></li>
+          <li><a class="main-nav__link" href="mis-runs.html">Mis Runs</a></li>
+          <li><a class="main-nav__link" href="crear-run.html">Crear Run</a></li>
+          <li><a class="main-nav__link" href="usuarios.html">Usuarios</a></li>
+          <li><a class="main-nav__link" href="contacto.html" aria-current="page">Contacto</a></li>
+          <li id="nav-sesion"></li>
+        </ul>
+      </nav>
+    </div>
   </header>
 
-  <main class="contenedor">
-    <section class="bloque-formulario">
+  <main class="container stack">
+    <section class="panel panel--narrow">
       <h1 id="titulo-form-contacto">Contacto</h1>
 
-      <form id="form-contacto" class="formulario-h2" novalidate>
-        <div class="campo-formulario">
-          <label for="con-nombre">Nombre</label>
+      <form id="form-contacto" class="stack" novalidate>
+        <div class="field">
+          <label class="field__label" for="con-nombre">Nombre</label>
           <input
+            class="input"
             type="text"
             id="con-nombre"
             name="nombre"
@@ -43,12 +50,13 @@
             maxlength="50"
             aria-describedby="error-con-nombre"
           >
-          <span id="error-con-nombre" class="mensaje-error" aria-live="polite"></span>
+          <span id="error-con-nombre" class="field__error" aria-live="polite"></span>
         </div>
 
-        <div class="campo-formulario">
-          <label for="con-correo">Correo electrónico</label>
+        <div class="field">
+          <label class="field__label" for="con-correo">Correo electrónico</label>
           <input
+            class="input"
             type="email"
             id="con-correo"
             name="correo"
@@ -56,24 +64,26 @@
             required
             aria-describedby="error-con-correo"
           >
-          <span id="error-con-correo" class="mensaje-error" aria-live="polite"></span>
+          <span id="error-con-correo" class="field__error" aria-live="polite"></span>
         </div>
 
-        <div class="campo-formulario">
-          <label for="con-telefono">Teléfono (opcional)</label>
+        <div class="field">
+          <label class="field__label" for="con-telefono">Teléfono (opcional)</label>
           <input
+            class="input"
             type="tel"
             id="con-telefono"
             name="telefono"
             autocomplete="tel"
             aria-describedby="error-con-telefono"
           >
-          <span id="error-con-telefono" class="mensaje-error" aria-live="polite"></span>
+          <span id="error-con-telefono" class="field__error" aria-live="polite"></span>
         </div>
 
-        <div class="campo-formulario campo-checkbox">
-          <label for="con-llamar">
+        <div class="field field--checkbox">
+          <label class="field__label" for="con-llamar">
             <input
+              class="checkbox"
               type="checkbox"
               id="con-llamar"
               name="prefieroLlamada"
@@ -82,9 +92,10 @@
           </label>
         </div>
 
-        <div class="campo-formulario">
-          <label for="con-motivo">Motivo</label>
+        <div class="field">
+          <label class="field__label" for="con-motivo">Motivo</label>
           <select
+            class="select"
             id="con-motivo"
             name="motivo"
             required
@@ -96,12 +107,13 @@
             <option value="Sugerir mejora en una guía">Sugerir mejora en una guía</option>
             <option value="Incidencia con mi cuenta">Incidencia con mi cuenta</option>
           </select>
-          <span id="error-con-motivo" class="mensaje-error" aria-live="polite"></span>
+          <span id="error-con-motivo" class="field__error" aria-live="polite"></span>
         </div>
 
-        <div class="campo-formulario">
-          <label for="con-mensaje">Mensaje</label>
+        <div class="field">
+          <label class="field__label" for="con-mensaje">Mensaje</label>
           <textarea
+            class="textarea"
             id="con-mensaje"
             name="mensaje"
             rows="4"
@@ -110,24 +122,25 @@
             maxlength="300"
             aria-describedby="error-con-mensaje contador-mensaje"
           ></textarea>
-          <small id="contador-mensaje" class="contador-caracteres">0 / 300 caracteres</small>
-          <span id="error-con-mensaje" class="mensaje-error" aria-live="polite"></span>
+          <small id="contador-mensaje" class="field__counter">0 / 300 caracteres</small>
+          <span id="error-con-mensaje" class="field__error" aria-live="polite"></span>
         </div>
 
-        <div class="acciones-formulario">
-          <button type="submit" id="btn-enviar-contacto" class="btn-primario">
+        <div class="panel__actions">
+          <button type="submit" id="btn-enviar-contacto" class="button">
             <span>Enviar mensaje</span>
           </button>
-          <button type="button" id="btn-cancelar-contacto" class="btn-secundario" hidden>
+          <button type="button" id="btn-cancelar-contacto" class="button button--secondary" hidden>
             <span>Cancelar edición</span>
           </button>
         </div>
       </form>
     </section>
 
-    <section class="bloque-listado">
-      <h2>Mensajes enviados</h2>
-      <div id="lista-mensajes" class="lista-registros"></div>
+    <section class="stack" aria-labelledby="titulo-mensajes-enviados">
+      <h2 id="titulo-mensajes-enviados">Mensajes enviados</h2>
+      <div id="estado-contacto" role="status" aria-live="polite"></div>
+      <div id="lista-mensajes" class="stack"></div>
     </section>
   </main>
 

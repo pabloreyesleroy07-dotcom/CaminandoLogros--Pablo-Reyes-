@@ -1,0 +1,64 @@
+@use "../tools" as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+
+  &__label {
+    font: var(--font-label);
+    color: var(--color-on-surface);
+  }
+
+  &__counter {
+    align-self: flex-end;
+    color: var(--color-on-surface-variant);
+    font: var(--font-caption);
+  }
+
+  &__error {
+    min-height: 1.25rem;
+    color: var(--color-error);
+    font: var(--font-label);
+  }
+
+  &--checkbox &__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-12);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  font: var(--font-body);
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--color-error);
+    border-width: 2px;
+  }
+}
+
+.checkbox {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-primary);
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

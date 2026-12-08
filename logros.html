@@ -3,34 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CaminandoLogros - Ver Logros</title>
-  <link rel="stylesheet" href="css/variables.css">
-  <link rel="stylesheet" href="css/styles.css">
+  <meta name="color-scheme" content="light dark">
+  <title>Logros del juego · CaminandoLogros</title>
+  <meta name="description" content="Listado completo de logros del juego seleccionado en CaminandoLogros.">
+  <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
 
-  <header class="cabecera">
-    <a href="index.html" class="logo">CaminandoLogros</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-header__logo">CaminandoLogros</a>
 
-    <nav class="menu">
-      <button class="btn-tema" type="button" aria-label="Cambiar tema">
-        <img src="img/moon.svg" alt="Cambiar tema">
-      </button>
-      <a href="index.html">Explorar</a>
-      <a href="mis-runs.html">Mis Runs</a>
-      <a href="crear-run.html">Crear Run</a>
-      <a href="usuarios.html">Usuarios</a>
-      <a href="contacto.html">Contacto</a>
-    </nav>
+      <nav class="main-nav" aria-label="Principal">
+        <ul class="main-nav__list">
+          <li>
+            <button id="btn-tema" class="main-nav__theme-btn" type="button" aria-label="Cambiar tema claro u oscuro">
+              <img class="main-nav__theme-icon" src="img/moon.svg" alt="" width="20" height="20" aria-hidden="true">
+            </button>
+          </li>
+          <li><a class="main-nav__link" href="index.html">Explorar</a></li>
+          <li><a class="main-nav__link" href="mis-runs.html">Mis Runs</a></li>
+          <li><a class="main-nav__link" href="crear-run.html">Crear Run</a></li>
+          <li><a class="main-nav__link" href="usuarios.html">Usuarios</a></li>
+          <li><a class="main-nav__link" href="contacto.html">Contacto</a></li>
+          <li id="nav-sesion"></li>
+        </ul>
+      </nav>
+    </div>
   </header>
 
-  <main class="contenedor">
-    <section class="vista-pendiente">
-      <h1>Logros del juego</h1>
-      <p>Vista extendida en preparación para los próximos hitos.</p>
-      <a href="index.html">Volver a explorar</a>
+  <main class="container stack">
+    <section class="stack" aria-labelledby="titulo-logros-vista">
+      <h1 id="titulo-logros-vista">Logros del juego</h1>
+      <div>
+        <a href="index.html" class="button button--secondary">Volver a explorar</a>
+      </div>
+      <div id="estado-logros" role="status" aria-live="polite"></div>
+      <ul id="contenedor-logros" class="stack"></ul>
     </section>
   </main>
 
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -5,35 +5,86 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <title>Usuarios · CaminandoLogros</title>
-  <meta name="description" content="Registro y gestión de cuentas de usuario en CaminandoLogros.">
-  <link rel="stylesheet" href="css/variables.css">
-  <link rel="stylesheet" href="css/styles.css">
+  <meta name="description" content="Registro, acceso y gestión de cuentas de usuario en CaminandoLogros.">
+  <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
 
-  <header class="cabecera">
-    <a href="index.html" class="logo">CaminandoLogros</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-header__logo">CaminandoLogros</a>
 
-    <nav class="menu" aria-label="Principal">
-      <button class="btn-tema" type="button" aria-label="Cambiar tema">
-        <img src="img/moon.svg" alt="" width="20" height="20" aria-hidden="true">
-      </button>
-      <a href="index.html">Explorar</a>
-      <a href="mis-runs.html">Mis Runs</a>
-      <a href="crear-run.html">Crear Run</a>
-      <a href="usuarios.html" aria-current="page">Usuarios</a>
-      <a href="contacto.html">Contacto</a>
-    </nav>
+      <nav class="main-nav" aria-label="Principal">
+        <ul class="main-nav__list">
+          <li>
+            <button id="btn-tema" class="main-nav__theme-btn" type="button" aria-label="Cambiar tema claro u oscuro">
+              <img class="main-nav__theme-icon" src="img/moon.svg" alt="" width="20" height="20" aria-hidden="true">
+            </button>
+          </li>
+          <li><a class="main-nav__link" href="index.html">Explorar</a></li>
+          <li><a class="main-nav__link" href="mis-runs.html">Mis Runs</a></li>
+          <li><a class="main-nav__link" href="crear-run.html">Crear Run</a></li>
+          <li><a class="main-nav__link" href="usuarios.html" aria-current="page">Usuarios</a></li>
+          <li><a class="main-nav__link" href="contacto.html">Contacto</a></li>
+          <li id="nav-sesion"></li>
+        </ul>
+      </nav>
+    </div>
   </header>
 
-  <main class="contenedor">
-    <section class="bloque-formulario">
+  <main class="container stack">
+    <section id="seccion-login" class="panel panel--narrow" aria-labelledby="titulo-form-login">
+      <h2 id="titulo-form-login">Iniciar sesión</h2>
+
+      <form id="form-login" class="stack" novalidate>
+        <div class="field">
+          <label class="field__label" for="login-usuario">Nombre de usuario</label>
+          <input
+            class="input"
+            type="text"
+            id="login-usuario"
+            name="nombreUsuario"
+            autocomplete="username"
+            required
+            minlength="3"
+            maxlength="20"
+            aria-describedby="error-login-usuario"
+          >
+          <span id="error-login-usuario" class="field__error" aria-live="polite"></span>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="login-correo">Correo electrónico</label>
+          <input
+            class="input"
+            type="email"
+            id="login-correo"
+            name="correo"
+            autocomplete="email"
+            required
+            aria-describedby="error-login-correo"
+          >
+          <span id="error-login-correo" class="field__error" aria-live="polite"></span>
+        </div>
+
+        <p id="estado-login" class="field__error" role="status" aria-live="polite"></p>
+
+        <div class="panel__actions">
+          <button type="submit" id="btn-iniciar-sesion" class="button">
+            <span>Entrar</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel panel--narrow">
       <h1 id="titulo-form-registro">Registro de usuario</h1>
 
-      <form id="form-registro" class="formulario-h2" novalidate>
-        <div class="campo-formulario">
-          <label for="reg-usuario">Nombre de usuario</label>
+      <form id="form-registro" class="stack" novalidate>
+        <div class="field">
+          <label class="field__label" for="reg-usuario">Nombre de usuario</label>
           <input
+            class="input"
             type="text"
             id="reg-usuario"
             name="nombreUsuario"
@@ -43,12 +94,13 @@
             maxlength="20"
             aria-describedby="error-reg-usuario"
           >
-          <span id="error-reg-usuario" class="mensaje-error" aria-live="polite"></span>
+          <span id="error-reg-usuario" class="field__error" aria-live="polite"></span>
         </div>
 
-        <div class="campo-formulario">
-          <label for="reg-correo">Correo electrónico</label>
+        <div class="field">
+          <label class="field__label" for="reg-correo">Correo electrónico</label>
           <input
+            class="input"
             type="email"
             id="reg-correo"
             name="correo"
@@ -56,12 +108,13 @@
             required
             aria-describedby="error-reg-correo"
           >
-          <span id="error-reg-correo" class="mensaje-error" aria-live="polite"></span>
+          <span id="error-reg-correo" class="field__error" aria-live="polite"></span>
         </div>
 
-        <div class="campo-formulario">
-          <label for="reg-password">Contraseña</label>
+        <div id="campo-reg-password" class="field">
+          <label class="field__label" for="reg-password">Contraseña</label>
           <input
+            class="input"
             type="password"
             id="reg-password"
             name="password"
@@ -70,12 +123,13 @@
             minlength="8"
             aria-describedby="error-reg-password"
           >
-          <span id="error-reg-password" class="mensaje-error" aria-live="polite"></span>
+          <span id="error-reg-password" class="field__error" aria-live="polite"></span>
         </div>
 
-        <div class="campo-formulario">
-          <label for="reg-repetir">Repetir contraseña</label>
+        <div id="campo-reg-repetir" class="field">
+          <label class="field__label" for="reg-repetir">Repetir contraseña</label>
           <input
+            class="input"
             type="password"
             id="reg-repetir"
             name="repetirPassword"
@@ -84,12 +138,13 @@
             minlength="8"
             aria-describedby="error-reg-repetir"
           >
-          <span id="error-reg-repetir" class="mensaje-error" aria-live="polite"></span>
+          <span id="error-reg-repetir" class="field__error" aria-live="polite"></span>
         </div>
 
-        <div class="campo-formulario">
-          <label for="reg-fecha">Fecha de nacimiento</label>
+        <div class="field">
+          <label class="field__label" for="reg-fecha">Fecha de nacimiento</label>
           <input
+            class="input"
             type="date"
             id="reg-fecha"
             name="fechaNacimiento"
@@ -97,12 +152,13 @@
             required
             aria-describedby="error-reg-fecha"
           >
-          <span id="error-reg-fecha" class="mensaje-error" aria-live="polite"></span>
+          <span id="error-reg-fecha" class="field__error" aria-live="polite"></span>
         </div>
 
-        <div class="campo-formulario campo-checkbox">
-          <label for="reg-condiciones">
+        <div class="field field--checkbox">
+          <label class="field__label" for="reg-condiciones">
             <input
+              class="checkbox"
               type="checkbox"
               id="reg-condiciones"
               name="condiciones"
@@ -111,23 +167,24 @@
             >
             Acepto las condiciones de uso
           </label>
-          <span id="error-reg-condiciones" class="mensaje-error" aria-live="polite"></span>
+          <span id="error-reg-condiciones" class="field__error" aria-live="polite"></span>
         </div>
 
-        <div class="acciones-formulario">
-          <button type="submit" id="btn-guardar-usuario" class="btn-primario">
+        <div class="panel__actions">
+          <button type="submit" id="btn-guardar-usuario" class="button">
             <span>Registrar usuario</span>
           </button>
-          <button type="button" id="btn-cancelar-edicion" class="btn-secundario" hidden>
+          <button type="button" id="btn-cancelar-edicion" class="button button--secondary" hidden>
             <span>Cancelar edición</span>
           </button>
         </div>
       </form>
     </section>
 
-    <section class="bloque-listado">
-      <h2>Usuarios</h2>
-      <div id="lista-usuarios" class="lista-registros"></div>
+    <section class="stack" aria-labelledby="titulo-listado-usuarios">
+      <h2 id="titulo-listado-usuarios">Usuarios</h2>
+      <div id="estado-usuarios" role="status" aria-live="polite"></div>
+      <div id="lista-usuarios" class="stack"></div>
     </section>
   </main>
 

@@ -1,0 +1,11 @@
+@use "../tools" as *;
+
+.container {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: var(--space-32) var(--space-16);
+
+  @include from("md") {
+    padding: var(--space-48) var(--space-32);
+  }
+}

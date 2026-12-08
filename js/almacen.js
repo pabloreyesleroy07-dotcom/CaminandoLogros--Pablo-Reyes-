@@ -1,52 +1,71 @@
-// lee todos los registros de una coleccion en localstorage
-export function obtenerTodos(coleccion) {
-  const datos = localStorage.getItem(coleccion);
-  // si no hay nada guardado todavia devuelve un array vacio
-  if (!datos) {
-    return [];
+const URL_API = 'http://localhost:3000';
+
+// lee todos los registros de una coleccion con criterios opcionales en la url
+export async function obtenerTodos(coleccion, parametros) {
+  const consulta = parametros && parametros.toString() ? `?${parametros.toString()}` : '';
+  const respuesta = await fetch(`${URL_API}/${coleccion}${consulta}`, {
+    method: 'GET'
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(`Error ${respuesta.status} al obtener ${coleccion}`);
   }
-  // convierte el texto json guardado a un array de objetos
-  return JSON.parse(datos);
+
+  return respuesta.json();
 }
 
 // busca y devuelve un unico registro por su id
-export function obtenerPorId(coleccion, id) {
-  const lista = obtenerTodos(coleccion);
-  const encontrado = lista.find((item) => item.id === id);
-  return encontrado || null;
-}
-
-// añade un nuevo registro con id unico basado en la fecha actual
-export function crear(coleccion, dato) {
-  const lista = obtenerTodos(coleccion);
-  const nuevo = {
-    ...dato,
-    id: Date.now()
-  };
-
-  lista.push(nuevo);
-  // guarda el array actualizado como texto json en localstorage
-  localStorage.setItem(coleccion, JSON.stringify(lista));
-  return nuevo;
-}
-
-// reemplaza los datos del registro que coincide con el id
-export function actualizar(coleccion, id, dato) {
-  const lista = obtenerTodos(coleccion);
-  const nuevaLista = lista.map((item) => {
-    if (item.id === id) {
-      return { ...item, ...dato, id };
-    }
-    return item;
+export async function obtenerPorId(coleccion, id) {
+  const respuesta = await fetch(`${URL_API}/${coleccion}/${id}`, {
+    method: 'GET'
   });
 
-  localStorage.setItem(coleccion, JSON.stringify(nuevaLista));
-  return nuevaLista;
+  if (!respuesta.ok) {
+    throw new Error(`Error ${respuesta.status} al obtener el registro ${id} de ${coleccion}`);
+  }
+
+  return respuesta.json();
 }
 
-// reemplaza los datos del registro que coincide con el id
-export function borrar(coleccion, id) {
-    const lista = obtenerTodos(coleccion);
-  const nuevaLista = lista.filter((item) => item.id !== id);
-  localStorage.setItem(coleccion, JSON.stringify(nuevaLista));
+// crea un nuevo registro en el servidor (json-server genera el id)
+export async function crear(coleccion, dato) {
+  const respuesta = await fetch(`${URL_API}/${coleccion}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dato)
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(`Error ${respuesta.status} al crear en ${coleccion}`);
+  }
+
+  return respuesta.json();
+}
+
+// sustituye los datos del registro que coincide con el id
+export async function actualizar(coleccion, id, dato) {
+  const respuesta = await fetch(`${URL_API}/${coleccion}/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dato)
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(`Error ${respuesta.status} al actualizar ${id} en ${coleccion}`);
+  }
+
+  return respuesta.json();
+}
+
+// elimina el registro que coincide con el id
+export async function borrar(coleccion, id) {
+  const respuesta = await fetch(`${URL_API}/${coleccion}/${id}`, {
+    method: 'DELETE'
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(`Error ${respuesta.status} al borrar ${id} en ${coleccion}`);
+  }
+
+  return respuesta.json();
 }

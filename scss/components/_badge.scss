@@ -1,0 +1,19 @@
+.badge {
+  --badge-fg: var(--color-on-surface);
+  --badge-bg: var(--color-surface-raised);
+  --badge-border: var(--color-border);
+
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-4) var(--space-16);
+  border: 1px solid var(--badge-border);
+  border-radius: var(--radius-full);
+  background-color: var(--badge-bg);
+  color: var(--badge-fg);
+  font: var(--font-label);
+
+  &--missable {
+    --badge-fg: var(--color-secondary);
+    --badge-border: var(--color-secondary);
+  }
+}

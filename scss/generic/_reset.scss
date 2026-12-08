@@ -16,7 +16,7 @@ input, button, textarea, select {
   font: inherit;
 }
 
-ul[role="list"], ol[role="list"] {
+ul[class], ol[class] {
   margin: 0;
   padding: 0;
   list-style: none;

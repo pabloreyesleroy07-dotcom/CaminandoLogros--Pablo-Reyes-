@@ -3,31 +3,64 @@ export function pintarJuegos(juegos, contenedor) {
   contenedor.innerHTML = '';
 
   juegos.forEach((juego) => {
-    const tarjeta = document.createElement('article');
-    tarjeta.className = 'tarjeta-juego';
+    const item = document.createElement('li');
 
-    // pasa el id del juego por la url para cargarlo en juego.html
-    tarjeta.innerHTML = `
-      <a href="juego.html?id=${juego.id}" class="enlace-tarjeta">
-        <div class="portada-juego" aria-hidden="true"></div>
-        <h3>${juego.titulo}</h3>
-        <p class="subtitulo-tarjeta">${juego.totalLogros} logros · ${juego.perdibles} perdibles</p>
-        <span class="etiqueta">${juego.genero}</span>
-      </a>
+    item.innerHTML = `
+      <article class="game-card">
+        <a href="juego.html?id=${juego.id}" class="game-card__link">
+          <img
+            class="game-card__media"
+            src="${juego.portada}"
+            alt="Carátula de ${juego.titulo}"
+            width="300"
+            height="400"
+            loading="lazy"
+          >
+          <h3 class="game-card__title">${juego.titulo}</h3>
+          <p class="game-card__meta">${juego.totalLogros} logros · ${juego.perdibles} perdibles</p>
+          <div class="game-card__footer">
+            <span class="badge">${juego.genero}</span>
+          </div>
+        </a>
+      </article>
     `;
 
-    contenedor.appendChild(tarjeta);
+    contenedor.appendChild(item);
   });
+}
+
+// construye el elemento <li> de un logro
+export function crearItemLogro(logro) {
+  const item = document.createElement('li');
+  const claseBadge = logro.perdible ? ' badge--missable' : '';
+
+  item.innerHTML = `
+    <article class="achievement-card">
+      <header class="achievement-card__header">
+        <h3 class="achievement-card__title">${logro.titulo}</h3>
+        <span class="badge${claseBadge}">${logro.categoria}</span>
+      </header>
+      <p class="achievement-card__description">${logro.descripcion}</p>
+      <div class="achievement-card__extra">
+        <p><strong>Recompensa:</strong> ${logro.recompensa}</p>
+        <p><strong>Guía:</strong> ${logro.guia}</p>
+      </div>
+    </article>
+  `;
+
+  return item;
 }
 
 // pinta la ficha completa de un juego y su lista de logros asociados
 export function pintarDetalleJuego(juego, logrosJuego, contenedorDetalle, contenedorLogros) {
   if (!juego) {
     contenedorDetalle.innerHTML = `
-      <div class="vista-pendiente">
+      <div class="panel">
         <h1>Juego no encontrado</h1>
         <p>No existe ningún título con ese identificador.</p>
-        <a href="index.html" class="btn-secundario">Volver a explorar</a>
+        <div>
+          <a href="index.html" class="button button--secondary">Volver a explorar</a>
+        </div>
       </div>
     `;
     contenedorLogros.innerHTML = '';
@@ -35,25 +68,31 @@ export function pintarDetalleJuego(juego, logrosJuego, contenedorDetalle, conten
   }
 
   contenedorDetalle.innerHTML = `
-    <div class="portada-detalle" aria-hidden="true"></div>
-    <div class="info-detalle">
-      <h1>${juego.titulo}</h1>
-      <p class="subtitulo-detalle">${juego.genero} · ${juego.totalLogros} logros · ${juego.perdibles} perdibles</p>
-      <p class="sinopsis-detalle">${juego.sinopsis}</p>
+    <img
+      class="game-detail__media"
+      src="${juego.portada}"
+      alt="Carátula de ${juego.titulo}"
+      width="300"
+      height="400"
+    >
+    <div class="game-detail__info">
+      <h1 class="game-detail__title">${juego.titulo}</h1>
+      <p class="game-detail__subtitle">${juego.genero} · ${juego.totalLogros} logros · ${juego.perdibles} perdibles</p>
+      <p class="game-detail__synopsis">${juego.sinopsis}</p>
 
-      <div class="pildoras-detalle">
-        <span class="pildora">NOTA: ${juego.nota}</span>
-        <span class="pildora">LOGROS: ${juego.totalLogros}</span>
-        <span class="pildora">DURACION: ${juego.duracion}</span>
+      <div class="game-detail__pills">
+        <span class="badge">NOTA: ${juego.nota}</span>
+        <span class="badge">LOGROS: ${juego.totalLogros}</span>
+        <span class="badge">DURACIÓN: ${juego.duracion}</span>
       </div>
 
-      <div class="acciones-detalle">
-        <a href="crear-run.html?juegoId=${juego.id}" class="btn-primario">
-          <img src="img/plus.svg" alt="">
+      <div class="game-detail__actions">
+        <a href="crear-run.html?juegoId=${juego.id}" class="button">
+          <img class="button__icon" src="img/plus.svg" alt="" width="16" height="16" aria-hidden="true">
           <span>Crear Run</span>
         </a>
-        <a href="logros.html?juegoId=${juego.id}" class="btn-secundario">
-          <img src="img/plus.svg" alt="">
+        <a href="logros.html?juegoId=${juego.id}" class="button button--secondary">
+          <img class="button__icon" src="img/plus.svg" alt="" width="16" height="16" aria-hidden="true">
           <span>Ver Logros</span>
         </a>
       </div>
@@ -68,27 +107,89 @@ export function pintarDetalleJuego(juego, logrosJuego, contenedorDetalle, conten
   }
 
   logrosJuego.forEach((logro) => {
-    const item = document.createElement('article');
-    item.className = 'tarjeta-logro';
-
-    item.innerHTML = `
-      <div class="cabecera-logro">
-        <h3>${logro.titulo}</h3>
-        <span class="etiqueta">${logro.categoria}</span>
-      </div>
-      <p class="descripcion-logro">${logro.descripcion}</p>
-      <div class="extra-logro">
-        <p><strong>Recompensa:</strong> ${logro.recompensa}</p>
-        <p><strong>Guía:</strong> ${logro.guia}</p>
-      </div>
-    `;
-
-    contenedorLogros.appendChild(item);
+    contenedorLogros.appendChild(crearItemLogro(logro));
   });
 }
 
-// dibuja la lista de usuarios guardados con botones para delegacion de eventos
-export function pintarUsuarios(usuarios, contenedor) {
+// pinta el resumen y el listado filtrado de logros perdibles en juego.html
+export function pintarLogrosPerdibles(logrosPerdibles, contenedor) {
+  contenedor.innerHTML = '';
+
+  if (logrosPerdibles.length === 0) {
+    contenedor.innerHTML = '<p role="status">Este juego no tiene logros perdibles.</p>';
+    return;
+  }
+
+  const resumen = document.createElement('p');
+  resumen.setAttribute('role', 'status');
+  resumen.textContent = `Logros perdibles encontrados: ${logrosPerdibles.length}`;
+  contenedor.appendChild(resumen);
+
+  const lista = document.createElement('ul');
+  lista.className = 'stack';
+
+  logrosPerdibles.forEach((logro) => {
+    lista.appendChild(crearItemLogro(logro));
+  });
+
+  contenedor.appendChild(lista);
+}
+
+// pinta el listado de logros filtrados en logros.html
+export function pintaContenedorLogros(listaLogros, contenedor) {
+  contenedor.innerHTML = '';
+
+  if (listaLogros.length === 0) {
+    const aviso = document.createElement('p');
+    aviso.textContent = 'No hay logros registrados para este juego.';
+    contenedor.appendChild(aviso);
+    return;
+  }
+
+  listaLogros.forEach((logro) => {
+    contenedor.appendChild(crearItemLogro(logro));
+  });
+}
+
+// agrupa y cuenta los logros por categoria
+export function contarLogrosPorCategoria(listaLogros) {
+  return listaLogros.reduce((acumulador, logro) => {
+    const categoria = logro.categoria;
+    acumulador[categoria] = (acumulador[categoria] || 0) + 1;
+    return acumulador;
+  }, {});
+}
+
+// pinta el resumen numerico de logros agrupados por categoria en juego.html
+export function pintarResumenCategorias(conteo, contenedor) {
+  contenedor.innerHTML = '';
+
+  const categorias = Object.entries(conteo);
+
+  if (categorias.length === 0) {
+    const aviso = document.createElement('p');
+    aviso.textContent = 'No hay logros registrados para este juego.';
+    contenedor.appendChild(aviso);
+    return;
+  }
+
+  const lista = document.createElement('ul');
+  lista.className = 'stack';
+
+  categorias.forEach(([categoria, cantidad]) => {
+    const item = document.createElement('li');
+    const nombre = document.createElement('strong');
+    nombre.textContent = `${categoria}: `;
+    item.appendChild(nombre);
+    item.appendChild(document.createTextNode(cantidad));
+    lista.appendChild(item);
+  });
+
+  contenedor.appendChild(lista);
+}
+
+// dibuja la lista de usuarios guardados con botones segun el estado de sesion
+export function pintarUsuarios(usuarios, contenedor, haySesion = false) {
   contenedor.innerHTML = '';
 
   if (usuarios.length === 0) {
@@ -98,22 +199,23 @@ export function pintarUsuarios(usuarios, contenedor) {
 
   usuarios.forEach((usuario) => {
     const tarjeta = document.createElement('article');
-    tarjeta.className = 'tarjeta-registro';
+    tarjeta.className = 'record-card';
 
-    // data-accion y data-id permiten detectar que boton se pulsa desde el contenedor
+    const botonBorrar = haySesion
+      ? `<button type="button" class="button button--secondary" data-accion="borrar" data-id="${usuario.id}">Borrar</button>`
+      : '';
+
     tarjeta.innerHTML = `
-      <div class="info-registro">
-        <h3>${usuario.nombreUsuario}</h3>
-        <p><strong>Correo:</strong> ${usuario.correo}</p>
-        <p><strong>Fecha de nacimiento:</strong> ${usuario.fechaNacimiento}</p>
+      <div class="record-card__info">
+        <h3 class="record-card__title">${usuario.nombreUsuario}</h3>
+        <p class="record-card__meta"><strong>Correo:</strong> ${usuario.correo}</p>
+        <p class="record-card__meta"><strong>Fecha de nacimiento:</strong> ${usuario.fechaNacimiento}</p>
       </div>
-      <div class="acciones-registro">
-        <button type="button" class="btn-secundario" data-accion="editar" data-id="${usuario.id}">
+      <div class="record-card__actions">
+        <button type="button" class="button button--secondary" data-accion="editar" data-id="${usuario.id}">
           Editar
         </button>
-        <button type="button" class="btn-secundario" data-accion="borrar" data-id="${usuario.id}">
-          Borrar
-        </button>
+        ${botonBorrar}
       </div>
     `;
 
@@ -121,8 +223,8 @@ export function pintarUsuarios(usuarios, contenedor) {
   });
 }
 
-// dibuja la lista de mensajes de contacto guardados con opciones de editar y borrar
-export function pintarMensajes(mensajes, contenedor) {
+// dibuja la lista de mensajes de contacto guardados con botones segun el estado de sesion
+export function pintarMensajes(mensajes, contenedor, haySesion = false) {
   contenedor.innerHTML = '';
 
   if (mensajes.length === 0) {
@@ -132,26 +234,26 @@ export function pintarMensajes(mensajes, contenedor) {
 
   mensajes.forEach((mensaje) => {
     const tarjeta = document.createElement('article');
-    tarjeta.className = 'tarjeta-registro';
+    tarjeta.className = 'record-card';
 
-    // adapta los valores vacios o booleanos a texto legible para el usuario
     const telefonoTexto = mensaje.telefono ? mensaje.telefono : 'No indicado';
     const llamadaTexto = mensaje.prefieroLlamada ? 'Sí' : 'No';
+    const botonBorrar = haySesion
+      ? `<button type="button" class="button button--secondary" data-accion="borrar" data-id="${mensaje.id}">Borrar</button>`
+      : '';
 
     tarjeta.innerHTML = `
-      <div class="info-registro">
-        <h3>${mensaje.nombre} · ${mensaje.motivo}</h3>
-        <p><strong>Correo:</strong> ${mensaje.correo}</p>
-        <p><strong>Teléfono:</strong> ${telefonoTexto} (Prefiere llamada: ${llamadaTexto})</p>
+      <div class="record-card__info">
+        <h3 class="record-card__title">${mensaje.nombre} · ${mensaje.motivo}</h3>
+        <p class="record-card__meta"><strong>Correo:</strong> ${mensaje.correo}</p>
+        <p class="record-card__meta"><strong>Teléfono:</strong> ${telefonoTexto} (Prefiere llamada: ${llamadaTexto})</p>
         <p>${mensaje.mensaje}</p>
       </div>
-      <div class="acciones-registro">
-        <button type="button" class="btn-secundario" data-accion="editar" data-id="${mensaje.id}">
+      <div class="record-card__actions">
+        <button type="button" class="button button--secondary" data-accion="editar" data-id="${mensaje.id}">
           Editar
         </button>
-        <button type="button" class="btn-secundario" data-accion="borrar" data-id="${mensaje.id}">
-          Borrar
-        </button>
+        ${botonBorrar}
       </div>
     `;
 

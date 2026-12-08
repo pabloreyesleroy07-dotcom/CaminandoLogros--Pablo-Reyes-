@@ -1,0 +1,54 @@
+@use "../tools" as *;
+
+.game-detail {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-24);
+  align-items: start;
+
+  @include from("md") {
+    grid-template-columns: 18rem 1fr;
+    gap: var(--space-48);
+  }
+
+  &__media {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface-variant);
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+
+  &__title {
+    font: var(--font-display);
+  }
+
+  &__subtitle {
+    color: var(--color-on-surface-variant);
+    font: var(--font-heading-3);
+  }
+
+  &__synopsis {
+    max-width: 65ch;
+  }
+
+  &__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    padding-block: var(--space-8);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-16);
+  }
+}
