@@ -5,6 +5,9 @@
   --button-bg-hover: var(--color-primary-hover);
   --button-fg: var(--color-on-primary);
   --button-border: var(--color-primary);
+  --button-focus: var(--color-primary);
+  --button-disabled-opacity: 0.55;
+  --button-icon-filter: brightness(0) invert(1);
 
   display: inline-flex;
   align-items: center;
@@ -19,19 +22,33 @@
   font: var(--font-label);
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background-color: var(--button-bg-hover);
+    border-color: var(--button-bg-hover);
   }
 
   &:focus-visible {
-    @include focus-ring;
+    @include focus-ring(var(--button-focus));
+  }
+
+  &:disabled {
+    opacity: var(--button-disabled-opacity);
+    cursor: not-allowed;
   }
 
   &__icon {
     width: 1rem;
     height: 1rem;
-    filter: brightness(0) invert(1);
+    filter: var(--button-icon-filter);
+  }
+
+  &--accent {
+    --button-bg: var(--color-secondary);
+    --button-bg-hover: light-dark(var(--orange-800), var(--orange-200));
+    --button-fg: var(--color-on-secondary);
+    --button-border: var(--color-secondary);
   }
 
   &--secondary {
@@ -39,9 +56,14 @@
     --button-bg-hover: var(--color-surface-variant);
     --button-fg: var(--color-on-surface);
     --button-border: var(--color-border);
+    --button-icon-filter: none;
   }
 }
 
-.button--secondary .button__icon {
-  filter: none;
+[data-theme="dark"] .button {
+  --button-icon-filter: brightness(0);
+}
+
+[data-theme="dark"] .button--secondary {
+  --button-icon-filter: brightness(0) invert(1);
 }

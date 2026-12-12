@@ -1,4 +1,8 @@
-# Diseño de Interfaces Web - Proyecto Órbita 1 y 2
+# Diseño de Interfaces Web - Proyecto Órbita 1, 2 y 3
+
+- **Aplicación publicada:** https://pabloreyesleroy07-dotcom.github.io/CaminandoLogros--Pablo-Reyes-/
+- **Página de componentes:** https://pabloreyesleroy07-dotcom.github.io/CaminandoLogros--Pablo-Reyes-/componentes.html
+- **Documentación de la Órbita 3:** [ORBITA3.md](./ORBITA3.md)
 
 Aplicación web orientada a la planificación de runs y seguimiento de logros en videojuegos, permitiendo a los jugadores filtrar retos según las recompensas reales que aportan dentro del juego (objetos, armas, elementos cosméticos) y consultar guías directas sin saturación de contenidos ni vídeos innecesarios.
 
@@ -11,7 +15,8 @@ Este repositorio actúa como centro de documentación y base para las siguientes
 Los documentos principales de especificación técnica, diseño y trazabilidad del proyecto se encuentran en:
 
 - **[Documento BRIEF del proyecto (Órbita 1)](./BRIEF.md)**: recoge el problema validado con datos de la investigación, el alcance del MVP, los arquetipos de usuario, los criterios de éxito comprobables y las restricciones técnicas y ambientales (WSG 2.4).
-- **[Documentación de la Órbita 2 (ORBITA2.md)](./Orbita2.md)**: recoge los enlaces de entrega, la ubicación en Figma, la lista de comprobación y el resumen de decisiones del sistema visual (color, tipografía, espaciado, retícula, componentes y prototipo).
+- **[Documentación de la Órbita 2 (Orbita2.md)](./Orbita2.md)**: recoge los enlaces de entrega, la ubicación en Figma, la lista de comprobación y el resumen de decisiones del sistema visual (color, tipografía, espaciado, retícula, componentes y prototipo).
+- **[Documentación de la Órbita 3 (ORBITA3.md)](./ORBITA3.md)**: recoge los enlaces de despliegue, las decisiones de maquetación en HTML y Sass (ITCSS, tokens, componentes, diseño adaptable y modo oscuro) y los pendientes.
 - **[Registro de uso de IA (CHANGELOG.md)](./CHANGELOG.md)**: documenta cada sesión de trabajo asistida por herramientas de IA con fecha, modelo, prompt, resultado y cambios aplicados.
 
 ---
@@ -30,7 +35,8 @@ El proyecto vincula la investigación, la arquitectura, el sistema visual y los 
 
 - `README.md`: Presentación general del proyecto y enlaces al ecosistema de diseño.
 - `BRIEF.md`: Brief técnico cerrado de la Órbita 1.
-- `ORBITA2.md`: Enlaces a Figma/Prototipo, lista de comprobación y decisiones del sistema visual de la Órbita 2.
+- `Orbita2.md`: Enlaces a Figma/Prototipo, lista de comprobación y decisiones del sistema visual de la Órbita 2.
+- `ORBITA3.md`: Enlaces de despliegue, decisiones de maquetación en HTML y Sass y pendientes de la Órbita 3.
 - `CHANGELOG.md`: Registro de trazabilidad y documentación del uso de herramientas de IA durante las sesiones de trabajo.
 
 ---
@@ -53,7 +59,7 @@ En esta parte del repositorio se desarrolla la aplicación funcional de **Camina
 
 ### Estructura de código
 
-- `index.html`, `juego.html`, `logros.html`, `crear-run.html`, `mis-runs.html`, `usuarios.html` y `contacto.html`: páginas HTML de la aplicación.
+- `index.html`, `juego.html`, `logros.html`, `crear-run.html`, `mis-runs.html`, `usuarios.html`, `contacto.html` y `componentes.html`: páginas HTML de la aplicación y catálogo de componentes.
 - `scss/` y `css/main.css`: estilos organizados en Sass y compilados a `css/main.css` con tokens de color, modo claro/oscuro y componentes BEM.
 - `db.json`: base de datos de `json-server` con las colecciones `juegos`, `logros`, `usuarios` y `mensajes`.
 - `ayuda.txt`: fichero de texto plano con la guía rápida que se carga en `index.html` mediante `fetch`.

@@ -13,7 +13,7 @@
   --blue-400: #66A2CA;
   --blue-500: #4386B4;
   --blue-600: #2F6690;
-  --blue-700: #295679;
+  --blue-700: #29567B;
   --blue-800: #254A67;
   --blue-900: #243F56;
 
@@ -30,7 +30,7 @@
   --orange-900: #7C2D12;
 
   /* Primitivos - Neutral (gray) */
-  --gray-50: #F8F7F9;
+  --gray-50: #F6F7F9;
   --gray-100: #ECEEF2;
   --gray-200: #D5DAE2;
   --gray-300: #B1BAC8;
@@ -78,7 +78,7 @@
   --font-heading-2: 700 1.5rem/1.33 var(--font-family-base);
   --font-heading-3: 700 1.25rem/1.4 var(--font-family-base);
   --font-body: 400 1rem/1.5 var(--font-family-base);
-  --font-label: 600 0.875rem/1.43 var(--font-family-base);
+  --font-label: 700 0.875rem/1.43 var(--font-family-base);
   --font-caption: 400 0.875rem/1.43 var(--font-family-base);
 
   /* Espaciado */
@@ -102,10 +102,12 @@
   --elevation-3: 0 8px 24px rgb(0 0 0 / 18%);
 }
 
-:root[data-theme="light"] {
+[data-theme="light"] {
   color-scheme: light;
+  color: var(--color-on-surface);
 }
 
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   color-scheme: dark;
+  color: var(--color-on-surface);
 }

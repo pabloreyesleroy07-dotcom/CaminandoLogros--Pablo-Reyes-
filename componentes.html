@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Componentes · CaminandoLogros</title>
+  <meta name="description" content="Catálogo de componentes, variantes y estados de CaminandoLogros en modo claro y modo oscuro.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-header__logo">CaminandoLogros</a>
+
+      <nav class="main-nav" aria-label="Principal">
+        <ul class="main-nav__list">
+          <li>
+            <button id="btn-tema" class="main-nav__theme-btn" type="button" aria-label="Cambiar tema claro u oscuro">
+              <img class="main-nav__theme-icon" src="img/moon.svg" alt="" width="20" height="20" aria-hidden="true">
+            </button>
+          </li>
+          <li><a class="main-nav__link" href="index.html">Explorar</a></li>
+          <li><a class="main-nav__link" href="mis-runs.html">Mis Runs</a></li>
+          <li><a class="main-nav__link" href="crear-run.html">Crear Run</a></li>
+          <li><a class="main-nav__link" href="usuarios.html">Usuarios</a></li>
+          <li><a class="main-nav__link" href="contacto.html">Contacto</a></li>
+          <li id="nav-sesion"></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <section class="stack" aria-labelledby="titulo-catalogo-comp">
+      <h1 id="titulo-catalogo-comp">Catálogo de componentes</h1>
+      <p>Muestra de todos los componentes, variantes y estados del sistema visual de CaminandoLogros en modo claro y modo oscuro.</p>
+    </section>
+
+    <section class="panel" data-theme="light" aria-labelledby="titulo-modo-claro">
+      <h2 id="titulo-modo-claro">Modo claro</h2>
+
+      <div class="stack">
+        <h3>Botones</h3>
+        <div class="panel__actions">
+          <button type="button" class="button">
+            <img class="button__icon" src="img/plus.svg" alt="" width="16" height="16" aria-hidden="true">
+            <span>Primario</span>
+          </button>
+          <button type="button" class="button button--accent">
+            <img class="button__icon" src="img/plus.svg" alt="" width="16" height="16" aria-hidden="true">
+            <span>Acento</span>
+          </button>
+          <button type="button" class="button button--secondary">
+            <img class="button__icon" src="img/plus.svg" alt="" width="16" height="16" aria-hidden="true">
+            <span>Secundario</span>
+          </button>
+          <button type="button" class="button" disabled>Primario desactivado</button>
+          <button type="button" class="button button--secondary" disabled>Secundario desactivado</button>
+        </div>
+      </div>
+
+      <div class="stack">
+        <h3>Etiquetas (Badge)</h3>
+        <div class="panel__actions">
+          <span class="badge badge--active">Todos</span>
+          <span class="badge">Survival Horror</span>
+          <span class="badge">Recompensa</span>
+          <span class="badge badge--missable">Perdible</span>
+        </div>
+      </div>
+
+      <div class="stack">
+        <h3>Avisos (Alert)</h3>
+        <p class="alert">Información general sobre la run activa.</p>
+        <p class="alert alert--warning">Atención: este capítulo contiene logros perdibles.</p>
+        <p class="alert alert--error">Error al conectar con el servidor de datos.</p>
+      </div>
+
+      <div class="stack">
+        <h3>Campos de formulario</h3>
+        <div class="stack">
+          <div class="field">
+            <label class="field__label" for="claro-normal">Campo normal</label>
+            <input class="input" type="text" id="claro-normal" value="Leon S. Kennedy">
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="claro-error">Campo con error</label>
+            <input class="input" type="email" id="claro-error" value="correo-invalido" aria-invalid="true" aria-describedby="claro-error-msg">
+            <span id="claro-error-msg" class="field__error">Introduce un correo electrónico válido.</span>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="claro-desactivado">Campo desactivado</label>
+            <input class="input" type="text" id="claro-desactivado" value="Solo lectura" disabled>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="claro-select">Selector</label>
+            <select class="select" id="claro-select">
+              <option value="Survival Horror">Survival Horror</option>
+              <option value="Acción y Terror">Acción y Terror</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="claro-textarea">Área de texto</label>
+            <textarea class="textarea" id="claro-textarea" rows="3">Recuerda guardar antes de bajar a las alcantarillas.</textarea>
+            <small class="field__counter">52 / 300 caracteres</small>
+          </div>
+
+          <div class="field field--checkbox">
+            <label class="field__label" for="claro-check">
+              <input class="checkbox" type="checkbox" id="claro-check" checked>
+              Acepto las condiciones de uso
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <h3>Buscador</h3>
+        <form class="search-form" role="search" aria-label="Buscador en modo claro">
+          <label class="visually-hidden" for="claro-buscar">Buscar juego</label>
+          <div class="search-form__group">
+            <img class="search-form__icon" src="img/search.svg" alt="" width="18" height="18" aria-hidden="true">
+            <input class="search-form__input" type="search" id="claro-buscar" placeholder="Buscar juego">
+          </div>
+          <label class="visually-hidden" for="claro-genero">Filtrar por género</label>
+          <select class="search-form__select" id="claro-genero">
+            <option value="">Todos los géneros</option>
+            <option value="Survival Horror">Survival Horror</option>
+          </select>
+          <button type="submit" class="button">
+            <img class="button__icon" src="img/search.svg" alt="" width="16" height="16" aria-hidden="true">
+            <span>Buscar</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="stack">
+        <h3>Tarjetas</h3>
+        <ul class="grid">
+          <li>
+            <article class="game-card">
+              <a href="juego.html?id=3" class="game-card__link">
+                <img class="game-card__media" src="img/covers/re2.webp" alt="Carátula de Resident Evil 2" width="300" height="400" loading="lazy">
+                <h4 class="game-card__title">Resident Evil 2</h4>
+                <p class="game-card__meta">44 logros · 29 perdibles</p>
+                <div class="game-card__footer">
+                  <span class="badge">Survival Horror</span>
+                </div>
+              </a>
+            </article>
+          </li>
+        </ul>
+
+        <article class="achievement-card">
+          <header class="achievement-card__header">
+            <h4 class="achievement-card__title">Minimalista</h4>
+            <span class="badge badge--missable">Perdible</span>
+          </header>
+          <p class="achievement-card__description">Completa la historia sin abrir ningún baúl de objetos.</p>
+          <div class="achievement-card__extra">
+            <p><strong>Recompensa:</strong> Puntos de desafío y registro para platino</p>
+            <p><strong>Guía:</strong> Juega en Asistido y recoge solo las llaves obligatorias.</p>
+          </div>
+        </article>
+
+        <article class="record-card">
+          <div class="record-card__info">
+            <h4 class="record-card__title">claire_redfield</h4>
+            <p class="record-card__meta"><strong>Correo:</strong> claire@raccoon.es</p>
+            <p class="record-card__meta"><strong>Fecha de nacimiento:</strong> 1998-09-29</p>
+          </div>
+          <div class="record-card__actions">
+            <button type="button" class="button button--secondary">Editar</button>
+            <button type="button" class="button button--secondary">Borrar</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" data-theme="dark" aria-labelledby="titulo-modo-oscuro">
+      <h2 id="titulo-modo-oscuro">Modo oscuro</h2>
+
+      <div class="stack">
+        <h3>Botones</h3>
+        <div class="panel__actions">
+          <button type="button" class="button">
+            <img class="button__icon" src="img/plus.svg" alt="" width="16" height="16" aria-hidden="true">
+            <span>Primario</span>
+          </button>
+          <button type="button" class="button button--accent">
+            <img class="button__icon" src="img/plus.svg" alt="" width="16" height="16" aria-hidden="true">
+            <span>Acento</span>
+          </button>
+          <button type="button" class="button button--secondary">
+            <img class="button__icon" src="img/plus.svg" alt="" width="16" height="16" aria-hidden="true">
+            <span>Secundario</span>
+          </button>
+          <button type="button" class="button" disabled>Primario desactivado</button>
+          <button type="button" class="button button--secondary" disabled>Secundario desactivado</button>
+        </div>
+      </div>
+
+      <div class="stack">
+        <h3>Etiquetas (Badge)</h3>
+        <div class="panel__actions">
+          <span class="badge badge--active">Todos</span>
+          <span class="badge">Survival Horror</span>
+          <span class="badge">Recompensa</span>
+          <span class="badge badge--missable">Perdible</span>
+        </div>
+      </div>
+
+      <div class="stack">
+        <h3>Avisos (Alert)</h3>
+        <p class="alert">Información general sobre la run activa.</p>
+        <p class="alert alert--warning">Atención: este capítulo contiene logros perdibles.</p>
+        <p class="alert alert--error">Error al conectar con el servidor de datos.</p>
+      </div>
+
+      <div class="stack">
+        <h3>Campos de formulario</h3>
+        <div class="stack">
+          <div class="field">
+            <label class="field__label" for="oscuro-normal">Campo normal</label>
+            <input class="input" type="text" id="oscuro-normal" value="Jill Valentine">
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="oscuro-error">Campo con error</label>
+            <input class="input" type="email" id="oscuro-error" value="correo-invalido" aria-invalid="true" aria-describedby="oscuro-error-msg">
+            <span id="oscuro-error-msg" class="field__error">Introduce un correo electrónico válido.</span>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="oscuro-desactivado">Campo desactivado</label>
+            <input class="input" type="text" id="oscuro-desactivado" value="Solo lectura" disabled>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="oscuro-select">Selector</label>
+            <select class="select" id="oscuro-select">
+              <option value="Survival Horror">Survival Horror</option>
+              <option value="Acción y Terror">Acción y Terror</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="oscuro-textarea">Área de texto</label>
+            <textarea class="textarea" id="oscuro-textarea" rows="3">Recuerda guardar antes de bajar a las alcantarillas.</textarea>
+            <small class="field__counter">52 / 300 caracteres</small>
+          </div>
+
+          <div class="field field--checkbox">
+            <label class="field__label" for="oscuro-check">
+              <input class="checkbox" type="checkbox" id="oscuro-check" checked>
+              Acepto las condiciones de uso
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <h3>Buscador</h3>
+        <form class="search-form" role="search" aria-label="Buscador en modo oscuro">
+          <label class="visually-hidden" for="oscuro-buscar">Buscar juego</label>
+          <div class="search-form__group">
+            <img class="search-form__icon" src="img/search.svg" alt="" width="18" height="18" aria-hidden="true">
+            <input class="search-form__input" type="search" id="oscuro-buscar" placeholder="Buscar juego">
+          </div>
+          <label class="visually-hidden" for="oscuro-genero">Filtrar por género</label>
+          <select class="search-form__select" id="oscuro-genero">
+            <option value="">Todos los géneros</option>
+            <option value="Survival Horror">Survival Horror</option>
+          </select>
+          <button type="submit" class="button">
+            <img class="button__icon" src="img/search.svg" alt="" width="16" height="16" aria-hidden="true">
+            <span>Buscar</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="stack">
+        <h3>Tarjetas</h3>
+        <ul class="grid">
+          <li>
+            <article class="game-card">
+              <a href="juego.html?id=5" class="game-card__link">
+                <img class="game-card__media" src="img/covers/re4.webp" alt="Carátula de Resident Evil 4" width="300" height="400" loading="lazy">
+                <h4 class="game-card__title">Resident Evil 4</h4>
+                <p class="game-card__meta">46 logros · 11 perdibles</p>
+                <div class="game-card__footer">
+                  <span class="badge">Survival Horror</span>
+                </div>
+              </a>
+            </article>
+          </li>
+          <li>
+            <article class="achievement-card">
+              <header class="achievement-card__header">
+                <h4 class="achievement-card__title">Frugalista</h4>
+                <span class="badge badge--missable">Perdible</span>
+              </header>
+              <p class="achievement-card__description">Supera la historia principal sin usar objetos de curación.</p>
+              <div class="achievement-card__extra">
+                <p><strong>Recompensa:</strong> Puntos de bonificación</p>
+                <p><strong>Guía:</strong> Juega en Asistido aprovechando la recuperación parcial.</p>
+              </div>
+            </article>
+          </li>
+        </ul>
+
+        <article class="record-card">
+          <div class="record-card__info">
+            <h4 class="record-card__title">leon_kennedy</h4>
+            <p class="record-card__meta"><strong>Correo:</strong> leon@raccoon.es</p>
+            <p class="record-card__meta"><strong>Fecha de nacimiento:</strong> 1998-09-29</p>
+          </div>
+          <div class="record-card__actions">
+            <button type="button" class="button button--secondary">Editar</button>
+            <button type="button" class="button button--secondary">Borrar</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

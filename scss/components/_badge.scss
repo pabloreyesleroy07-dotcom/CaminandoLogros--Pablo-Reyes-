@@ -12,6 +12,12 @@
   color: var(--badge-fg);
   font: var(--font-label);
 
+  &--active {
+    --badge-bg: var(--color-primary);
+    --badge-fg: var(--color-on-primary);
+    --badge-border: var(--color-primary);
+  }
+
   &--missable {
     --badge-fg: var(--color-secondary);
     --badge-border: var(--color-secondary);

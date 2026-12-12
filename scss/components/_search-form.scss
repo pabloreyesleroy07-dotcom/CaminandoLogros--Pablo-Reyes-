@@ -42,4 +42,22 @@
       outline: none;
     }
   }
+
+  &__select {
+    min-height: 2.75rem;
+    padding: var(--space-8) var(--space-12);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface-raised);
+    color: var(--color-on-surface);
+    font: var(--font-body);
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+[data-theme="dark"] .search-form__icon {
+  filter: brightness(0) invert(1);
 }

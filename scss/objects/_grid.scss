@@ -12,4 +12,10 @@
   @include from("lg") {
     grid-template-columns: repeat(4, 1fr);
   }
+
+  &--two {
+    @include from("md") {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
 }

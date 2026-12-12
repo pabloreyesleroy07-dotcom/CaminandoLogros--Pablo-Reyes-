@@ -6,3 +6,14 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .game-card {
+    transition: none;
+  }
+}

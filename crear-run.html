@@ -3,33 +3,134 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CaminandoLogros - Crear Run</title>
-  <link rel="stylesheet" href="css/variables.css">
-  <link rel="stylesheet" href="css/styles.css">
+  <meta name="color-scheme" content="light dark">
+  <title>Crear Run · CaminandoLogros</title>
+  <meta name="description" content="Configura una nueva run eligiendo juego, dificultad y logros objetivo en CaminandoLogros.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap">
+  <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
 
-  <header class="cabecera">
-    <a href="index.html" class="logo">CaminandoLogros</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-header__logo">CaminandoLogros</a>
 
-    <nav class="menu">
-      <button class="btn-tema" type="button" aria-label="Cambiar tema">
-        <img src="img/moon.svg" alt="Cambiar tema">
-      </button>
-      <a href="index.html">Explorar</a>
-      <a href="mis-runs.html">Mis Runs</a>
-      <a href="crear-run.html">Crear Run</a>
-      <a href="usuarios.html">Usuarios</a>
-      <a href="contacto.html">Contacto</a>
-    </nav>
+      <nav class="main-nav" aria-label="Principal">
+        <ul class="main-nav__list">
+          <li>
+            <button id="btn-tema" class="main-nav__theme-btn" type="button" aria-label="Cambiar tema claro u oscuro">
+              <img class="main-nav__theme-icon" src="img/moon.svg" alt="" width="20" height="20" aria-hidden="true">
+            </button>
+          </li>
+          <li><a class="main-nav__link" href="index.html">Explorar</a></li>
+          <li><a class="main-nav__link" href="mis-runs.html">Mis Runs</a></li>
+          <li><a class="main-nav__link" href="crear-run.html" aria-current="page">Crear Run</a></li>
+          <li><a class="main-nav__link" href="usuarios.html">Usuarios</a></li>
+          <li><a class="main-nav__link" href="contacto.html">Contacto</a></li>
+          <li id="nav-sesion"></li>
+        </ul>
+      </nav>
+    </div>
   </header>
 
-  <main class="contenedor">
-    <section class="vista-pendiente">
-      <h1>Crear Run</h1>
-      <p>Sección en preparación para los próximos hitos.</p>
+  <main class="container stack">
+    <section class="panel" aria-labelledby="titulo-crear-run">
+      <h1 id="titulo-crear-run">Comienza a planificar tu run: Resident Evil HD Remaster</h1>
+
+      <form class="stack" novalidate>
+        <div class="grid grid--two">
+          <div class="field">
+            <label class="field__label" for="run-nombre">Nombre de la run</label>
+            <input class="input" type="text" id="run-nombre" name="nombre" placeholder="Run Durísima">
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="run-dificultad">Dificultad</label>
+            <input class="input" type="text" id="run-dificultad" name="dificultad" placeholder="Run de coleccionables">
+          </div>
+        </div>
+
+        <div class="panel__actions" role="group" aria-label="Filtros de logros">
+          <span class="badge badge--active">Todos</span>
+          <span class="badge">Perdibles</span>
+          <span class="badge">Dificultad</span>
+          <span class="badge">Recompensas</span>
+        </div>
+
+        <ul class="stack">
+          <li>
+            <article class="record-card">
+              <div class="record-card__info">
+                <h2 class="record-card__title">En menos que canta un zombi</h2>
+                <p class="record-card__meta">Completa el juego en menos de 3 horas.</p>
+              </div>
+              <div class="record-card__actions">
+                <span class="badge">Recompensa</span>
+                <button type="button" class="button button--secondary" disabled>
+                  <img class="button__icon" src="img/plus.svg" alt="" width="16" height="16" aria-hidden="true">
+                  <span>Añadir</span>
+                </button>
+              </div>
+            </article>
+          </li>
+          <li>
+            <article class="record-card">
+              <div class="record-card__info">
+                <h2 class="record-card__title">Y sin pagar un céntimo</h2>
+                <p class="record-card__meta">Consigue todos los trajes del juego.</p>
+              </div>
+              <div class="record-card__actions">
+                <span class="badge">Recompensa</span>
+                <button type="button" class="button button--secondary" disabled>
+                  <img class="button__icon" src="img/plus.svg" alt="" width="16" height="16" aria-hidden="true">
+                  <span>Añadir</span>
+                </button>
+              </div>
+            </article>
+          </li>
+          <li>
+            <article class="record-card">
+              <div class="record-card__info">
+                <h2 class="record-card__title">Guardar es de cobardes</h2>
+                <p class="record-card__meta">Completa el juego sin guardar ninguna vez.</p>
+              </div>
+              <div class="record-card__actions">
+                <span class="badge">Dificultad</span>
+                <button type="button" class="button button--secondary" disabled>
+                  <img class="button__icon" src="img/plus.svg" alt="" width="16" height="16" aria-hidden="true">
+                  <span>Añadir</span>
+                </button>
+              </div>
+            </article>
+          </li>
+          <li>
+            <article class="record-card">
+              <div class="record-card__info">
+                <h2 class="record-card__title">Retrasando lo inevitable</h2>
+                <p class="record-card__meta">Salva a Richard con la ayuda de un suero.</p>
+              </div>
+              <div class="record-card__actions">
+                <span class="badge badge--missable">Perdible</span>
+                <button type="button" class="button button--secondary" disabled>
+                  <img class="button__icon" src="img/plus.svg" alt="" width="16" height="16" aria-hidden="true">
+                  <span>Añadir</span>
+                </button>
+              </div>
+            </article>
+          </li>
+        </ul>
+
+        <div class="panel__actions">
+          <p role="status">0 logros añadidos</p>
+          <button type="submit" class="button" disabled>Guardar run</button>
+          <a href="mis-runs.html" class="button button--secondary">Ver Mis Runs</a>
+        </div>
+      </form>
     </section>
   </main>
 
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
   @if not map.has-key($breakpoints, $bp) {
     @error "El breakpoint `#{$bp}` no existe.";
   }
-  @media (width >= map.get($breakpoints, $bp)) {
+  @media (min-width: map.get($breakpoints, $bp)) {
     @content;
   }
 }

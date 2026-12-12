@@ -1,3 +1,5 @@
+@use "../tools" as *;
+
 .hero {
   display: flex;
   flex-direction: column;
@@ -6,7 +8,11 @@
   gap: var(--space-24);
 
   &__title {
-    font: var(--font-display);
+    font: var(--font-heading-1);
     max-width: 26ch;
+
+    @include from("md") {
+      font: var(--font-display);
+    }
   }
 }

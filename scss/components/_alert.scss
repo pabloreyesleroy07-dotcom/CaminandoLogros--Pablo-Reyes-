@@ -2,7 +2,7 @@
   --alert-accent: var(--color-primary);
 
   padding: var(--space-16);
-  border-left: 4px solid var(--alert-accent);
+  border: 1px solid var(--alert-accent);
   border-radius: var(--radius-sm);
   background-color: var(--color-surface-raised);
   font: var(--font-label);
