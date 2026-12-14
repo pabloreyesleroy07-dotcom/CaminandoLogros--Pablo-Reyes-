@@ -885,11 +885,15 @@ if (formContacto && listaMensajes) {
   // recuerda nombre y correo guardados de un envio anterior
   const nombreGuardado = localStorage.getItem('contacto_nombre');
   const correoGuardado = localStorage.getItem('contacto_correo');
+  const telefonoGuardado = localStorage.getItem('contacto_telefono');
   if (nombreGuardado) {
     conNombre.value = nombreGuardado;
   }
   if (correoGuardado) {
     conCorreo.value = correoGuardado;
+  }
+  if (telefonoGuardado) {
+    conTelefono.value = telefonoGuardado;
   }
 
   function actualizarContador() {
@@ -1012,7 +1016,9 @@ if (formContacto && listaMensajes) {
 
   conCorreo.addEventListener('blur', () => {
     tocados.correo = true;
-    comprobarCorreo();
+    comprobarCorreo(); {
+      localStorage.setItem('contacto_correo', conCorreo.valueve());
+    }
   });
   conCorreo.addEventListener('input', () => {
     if (tocados.correo) {
@@ -1121,6 +1127,7 @@ if (formContacto && listaMensajes) {
 
       localStorage.setItem('contacto_nombre', datosMensaje.nombre);
       localStorage.setItem('contacto_correo', datosMensaje.correo);
+      localStorage.setItem('contacto_telefono', datosMensaje.telefono);
 
       await cargarMensajes();
     } catch {

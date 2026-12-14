@@ -59,14 +59,17 @@ En esta parte del repositorio se desarrolla la aplicación funcional de **Camina
 
 ### Estructura de código
 
-- `index.html`, `juego.html`, `logros.html`, `crear-run.html`, `mis-runs.html`, `usuarios.html`, `contacto.html` y `componentes.html`: páginas HTML de la aplicación y catálogo de componentes.
-- `scss/` y `css/main.css`: estilos organizados en Sass y compilados a `css/main.css` con tokens de color, modo claro/oscuro y componentes BEM.
-- `db.json`: base de datos de `json-server` con las colecciones `juegos`, `logros`, `usuarios` y `mensajes`.
-- `ayuda.txt`: fichero de texto plano con la guía rápida que se carga en `index.html` mediante `fetch`.
+- `index.html` y `componentes.html`: `index.html` es el único punto de entrada de la SPA; `componentes.html` conserva el catálogo de componentes de DIW.
+- `scss/` y `css/main.css`: estilos organizados en Sass (ITCSS) y compilados a `css/main.css` con tokens de color, modo claro/oscuro y componentes BEM.
+- `db.json`: base de datos de `json-server` con las colecciones `juegos`, `logros`, `usuarios`, `mensajes` y `runs`.
+- `ayuda.txt`: fichero de texto plano con la guía rápida que se carga mediante `fetch`.
+- `js/app.js`, `js/router.js` y `js/sesion.js`: arranque de la SPA, enrutador por hash con rutas protegidas y gestión de sesión en `sessionStorage`.
+- `js/modelos/run.js`: clase `Run` con cálculo de progreso, marcado de logros completados y serialización.
+- `js/vistas/`: clase base `Vista` y vistas de la SPA (`vistaExplorar.js`, `vistaJuego.js`, `vistaLogros.js`, `vistaUsuarios.js`, `vistaContacto.js`, `vistaCrearRun.js`, `vistaMisRuns.js`, `vistaNoEncontrada.js`).
 - `js/almacen.js`: capa de acceso a la API REST (`http://localhost:3000`) mediante `fetch` con `async/await` (`obtenerTodos`, `obtenerPorId`, `crear`, `actualizar`, `borrar`).
-- `js/validacion.js`: funciones puras de validación reutilizables para los formularios de acceso, registro y contacto.
-- `js/ui.js`: funciones encargadas de construir y pintar los elementos en el DOM (juegos, logros, resumen por categoría, usuarios y mensajes).
-- `js/main.js`: lógica principal de carga asíncrona, filtros y ordenación, tema claro/oscuro, sesión simulada en `sessionStorage`, validación de formularios y delegación de eventos.
+- `js/validacion.js`: funciones puras de validación reutilizables para los formularios.
+- `js/ui.js`: funciones encargadas de construir y pintar los elementos en el DOM (juegos, logros, resumen por categoría, usuarios, mensajes y runs).
+- `DECISIONES.md`: registro de decisiones tomadas con `opencode` y características de POO aplicadas.
 - `img/`: iconos SVG y portadas de los juegos.
 
 ### Backlog
@@ -85,10 +88,10 @@ Ordenado por prioridad y dividido en tareas pequeñas para probar cada pieza por
 - [x] **Carga de texto externo y estados de red (Hito 3):** mostrar avisos de carga, lista vacía y error en cada vista y cargar `ayuda.txt` con `response.text()`.
 - [x] **Inicio de sesión simulado (Hito 3):** formulario de acceso en `usuarios.html` con `sessionStorage`, cabecera dinámica sin recarga y permisos de borrado condicionales.
 - [x] **Cambio de tema claro/oscuro:** conectar el botón de la cabecera con `data-theme` y guardar la preferencia del usuario en `localStorage`.
-- [ ] **Filtro de logros por categoría:** filtrar los logros dentro de un juego por `Todos`, `Perdibles`, `Dificultad` y `Recompensas`.
-- [ ] **Alta de run con validación:** formulario en `crear-run.html` para crear una run personalizada eligiendo juego, nombre y logros.
-- [ ] **Seguimiento en Mis Runs:** mostrar en `mis-runs.html` las partidas guardadas y permitir marcar logros como completados para calcular el progreso.
-- [ ] **Conversión a SPA:** gestionar las rutas y el cambio de vistas desde JavaScript sin recargar la página.
+- [x] **Filtro de logros por categoría (Hito 4):** filtrar los logros dentro de un juego por `Todos`, `Perdibles`, `Dificultad` y `Recompensas`.
+- [x] **Alta de run con validación (Hito 4):** formulario en `#/crear-run` para crear una run personalizada eligiendo juego, nombre, dificultad y logros objetivo, guardándola en `POST /runs`.
+- [x] **Seguimiento en Mis Runs (Hito 4):** mostrar en `#/mis-runs` las partidas del usuario conectado, permitir marcar logros completados con barra de progreso y borrar runs.
+- [x] **Conversión a SPA (Hito 4):** gestionar las rutas con hash routing (`#/...`), protección de rutas y cambio de vistas desde JavaScript sin recargar la página.
 
 ### Mapa de pantallas
 
@@ -194,3 +197,32 @@ Esto solo sirve para adaptar la interfaz y simular el comportamiento de una sesi
 Cuando un usuario se registra desde `usuarios.html`, la app lanza una petición `POST` a `http://localhost:3000/usuarios`. En la URL va la colección destino (`/usuarios`), en las cabeceras va `Content-Type: application/json` y en el cuerpo (`body`) viaja el objeto serializado con `JSON.stringify` (`nombreUsuario`, `correo`, `fechaNacimiento` y `condiciones`). El servidor responde en formato JSON con el usuario guardado y el `id` que ha generado, y `almacen.js` lo convierte a objeto con `respuesta.json()`. En el buscador de `index.html`, en cambio, la petición es `GET` sin cuerpo y los filtros viajan en la URL mediante `URLSearchParams` (por ejemplo, `/juegos?q=Resident&genero=Survival+Horror&_sort=nota&_order=desc`), recibiendo también un array en JSON.
 
 En cambio, para cargar el bloque de ayuda en `index.html` se hace un `GET` simple a `ayuda.txt` sin parámetros ni cuerpo. La respuesta llega en texto plano, así que en lugar de `respuesta.json()` se lee con `respuesta.text()` y se escribe tal cual en `#texto-ayuda` con `textContent`.
+
+---
+
+## Hito 4
+
+### Qué hace ahora CaminandoLogros como SPA
+
+La aplicación funciona desde un único `index.html` que actúa como contenedor común (cabecera, menú, botón de tema, estado de sesión y `<main id="app">`). Al navegar por los enlaces, cambiar de juego o usar los botones de atrás/adelante del navegador, el enrutador propio (`js/router.js`) lee el hash de la URL (`#/...`), desmonta la vista anterior y monta la nueva sin recargar la página. Si se recarga el navegador o se pega una URL directa (por ejemplo `#/juego/2` o `#/crear-run?juegoId=2`), la app mantiene exactamente esa vista.
+
+Además quedan implementadas y conectadas a `json-server` todas las pantallas del mapa:
+- El filtro de logros por categoría (`Todos`, `Perdibles`, `Dificultad`, `Recompensas`) en `#/logros/:juegoId`.
+- La creación de runs personalizadas en `#/crear-run` (eligiendo juego, cargando sus logros desde la API, validando los campos y guardando con `POST /runs` asociado al `usuarioId` conectado).
+- El seguimiento en `#/mis-runs` (listado filtrado por usuario, barra de progreso calculada con la clase `Run`, marcado de logros con `PUT /runs/:id` y borrado confirmado con `DELETE /runs/:id`).
+- La protección centralizada de rutas en `Router`: entrar sin sesión a `#/mis-runs` o `#/crear-run` redirige automáticamente a `#/usuarios?destino=...`, y tras iniciar sesión vuelve a la ruta original (validada contra la tabla de rutas para evitar destinos externos o inexistentes). Al cerrar sesión dentro de una ruta protegida, saca al usuario de nuevo al login.
+
+El detalle del trabajo con `opencode` (registrado en Langfuse), las decisiones tomadas y las características de POO aplicadas está documentado en [`DECISIONES.md`](./DECISIONES.md).
+
+### Mapa de rutas
+
+| Ruta | Vista | ¿Requiere sesión? | Qué muestra |
+| :--- | :--- | :--- | :--- |
+| `#/` o `#/explorar` | `VistaExplorar` | No | Catálogo de juegos con buscador en vivo, filtro por género, ordenación y `ayuda.txt`. |
+| `#/juego/:id` | `VistaJuego` | No | Ficha del juego, resumen por categoría, logros destacados, perdibles y enlaces a Crear Run y Ver Logros. |
+| `#/logros/:juegoId` | `VistaLogros` | No | Listado completo de logros del juego con filtro por categoría. |
+| `#/usuarios` | `VistaUsuarios` | No | Inicio de sesión simulado (con vuelta a `?destino=`), registro/edición y listado con borrado condicional. |
+| `#/contacto` | `VistaContacto` | No | Formulario de contacto validado, autorrelleno en `localStorage` y listado de mensajes con edición y borrado condicional. |
+| `#/crear-run` (y `?juegoId=N`) | `VistaCrearRun` | **Sí** | Formulario para elegir juego, filtrar/seleccionar logros objetivo y guardar una nueva run (`POST /runs`). |
+| `#/mis-runs` | `VistaMisRuns` | **Sí** | Runs del usuario conectado con barra de progreso, checkboxes para completar logros (`PUT /runs/:id`) y borrado (`DELETE /runs/:id`). |
+| Cualquier otra | `VistaNoEncontrada` | No | Aviso de página no encontrada (404) con enlace de vuelta a `#/explorar`. |

@@ -13,10 +13,10 @@
 </head>
 <body>
 
-  <!-- cabecera y navs -->
+  <!-- cabecera comun del shell SPA -->
   <header class="site-header">
     <div class="site-header__inner">
-      <a href="index.html" class="site-header__logo">CaminandoLogros</a>
+      <a href="#/explorar" class="site-header__logo">CaminandoLogros</a>
 
       <nav class="main-nav" aria-label="Principal">
         <ul class="main-nav__list">
@@ -25,69 +25,23 @@
               <img class="main-nav__theme-icon" src="img/moon.svg" alt="" width="20" height="20" aria-hidden="true">
             </button>
           </li>
-          <li><a class="main-nav__link" href="index.html" aria-current="page">Explorar</a></li>
-          <li><a class="main-nav__link" href="mis-runs.html">Mis Runs</a></li>
-          <li><a class="main-nav__link" href="crear-run.html">Crear Run</a></li>
-          <li><a class="main-nav__link" href="usuarios.html">Usuarios</a></li>
-          <li><a class="main-nav__link" href="contacto.html">Contacto</a></li>
+          <li><a class="main-nav__link" href="#/explorar" data-ruta="/explorar" aria-current="page">Explorar</a></li>
+          <li><a class="main-nav__link" href="#/mis-runs" data-ruta="/mis-runs">Mis Runs</a></li>
+          <li><a class="main-nav__link" href="#/crear-run" data-ruta="/crear-run">Crear Run</a></li>
+          <li><a class="main-nav__link" href="#/usuarios" data-ruta="/usuarios">Usuarios</a></li>
+          <li><a class="main-nav__link" href="#/contacto" data-ruta="/contacto">Contacto</a></li>
           <li id="nav-sesion"></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <!-- contenedor principal -->
-  <main class="container stack">
+  <!-- contenedor donde el router pinta la vista activa -->
+  <main id="app" class="container stack"></main>
 
-    <!-- portada, buscador, filtro y ordenacion -->
-    <section class="hero">
-      <h1 class="hero__title">Encuentra tus juegos favoritos y prepara tus runs</h1>
+  <!-- aviso para lectores de pantalla al cambiar de ruta -->
+  <div id="anuncio-ruta" class="visually-hidden" role="status" aria-live="polite"></div>
 
-      <form class="search-form" id="form-buscador" role="search">
-        <label class="visually-hidden" for="input-busqueda">Buscar juego por título</label>
-        <div class="search-form__group">
-          <img class="search-form__icon" src="img/search.svg" alt="" width="18" height="18" aria-hidden="true">
-          <input class="search-form__input" type="search" id="input-busqueda" placeholder="Buscar juego">
-        </div>
-
-        <label class="visually-hidden" for="filtro-genero">Filtrar por género</label>
-        <select class="search-form__select" id="filtro-genero">
-          <option value="">Todos los géneros</option>
-          <option value="Survival Horror">Survival Horror</option>
-          <option value="Acción y Terror">Acción y Terror</option>
-        </select>
-
-        <label class="visually-hidden" for="orden-juegos">Ordenar juegos</label>
-        <select class="search-form__select" id="orden-juegos">
-          <option value="">Orden por defecto</option>
-          <option value="titulo-asc">Título (A - Z)</option>
-          <option value="nota-desc">Mejor nota</option>
-          <option value="totalLogros-desc">Más logros</option>
-          <option value="perdibles-asc">Menos perdibles</option>
-        </select>
-
-        <button type="submit" class="button">
-          <img class="button__icon" src="img/search.svg" alt="" width="16" height="16" aria-hidden="true">
-          <span>Buscar</span>
-        </button>
-      </form>
-    </section>
-
-    <!-- catalogo -->
-    <section class="stack" aria-labelledby="titulo-catalogo">
-      <h2 id="titulo-catalogo">Juegos Populares</h2>
-      <div id="estado-catalogo" role="status" aria-live="polite"></div>
-      <ul id="lista-juegos" class="grid"></ul>
-    </section>
-
-    <!-- aviso cargado desde fichero de texto -->
-    <aside class="panel" aria-labelledby="titulo-ayuda">
-      <h2 id="titulo-ayuda">Cómo funciona</h2>
-      <p id="texto-ayuda">Cargando guía...</p>
-    </aside>
-
-  </main>
-
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
